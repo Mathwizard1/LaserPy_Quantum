@@ -29,8 +29,8 @@ class SellmeierFormula:
         A, B, C, D = self._coeffs
 
         # micron units
-        wavelength = wavelength * 1e6
-        dn = - (B + D) * wavelength / (self._func(wavelength) * (wavelength ** 2 - C) ** 2)
+        dn_um = - (B * wavelength * 1e6 / ((wavelength * 1e6) ** 2 - C) ** 2 + D * wavelength * 1e6) / self._func(wavelength)
+        dn = dn_um * 1e6    # derivative has 1/lambda unit so micron to meters
         return dn
 
 ########################################################

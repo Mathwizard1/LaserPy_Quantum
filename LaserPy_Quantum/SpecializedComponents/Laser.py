@@ -83,17 +83,17 @@ class Laser(DataComponent, TimeComponent):
 
     def _dN_dt(self):
         """Delta number of carrier method"""
-        dN_dt = self.current / (UniversalConstants.CHARGE.value * self._Laser_Vol) - self.carrier / self._TAU_N - self._g * ((self.carrier - self._N_transparent) / (1 + self._Epsilon * self.photon_density)) * self.photon_density + self._Fn_t()
+        dN_dt = self.current / (UniversalConstants.CHARGE.value * self._Laser_Vol) - self.carrier / self._TAU_N - self._g * ((self.carrier - self._N_transparent) / (1 + self._Epsilon * self.photon_density)) * self.photon_density
         return dN_dt
 
     def _dS_dt(self):
         """Delta number of photon method"""
-        dS_dt = self._Gamma_cap * self._g * ((self.carrier - self._N_transparent) / (1 + self._Epsilon * self.photon_density)) * self.photon_density - self.photon_density / self._TAU_P + self._Gamma_cap * self._Beta * self.carrier / self._TAU_N + self._Fs_t()
+        dS_dt = self._Gamma_cap * self._g * ((self.carrier - self._N_transparent) / (1 + self._Epsilon * self.photon_density)) * self.photon_density - self.photon_density / self._TAU_P + self._Gamma_cap * self._Beta * self.carrier / self._TAU_N
         return dS_dt
 
     def _dPhi_dt(self):
         """Delta phase method"""
-        dPhi_dt = (self._Alpha / 2) * (self._Gamma_cap * self._g * (self.carrier - self._N_transparent) - 1 / self._TAU_P) + self._Fphi_t()
+        dPhi_dt = (self._Alpha / 2) * (self._Gamma_cap * self._g * (self.carrier - self._N_transparent) - 1 / self._TAU_P)
         return dPhi_dt
 
     def _power(self):
@@ -118,9 +118,9 @@ class Laser(DataComponent, TimeComponent):
         self.current = current
 
         # Base Laser rate equations
-        dN_dt = self._dN_dt()
-        dS_dt = self._dS_dt()
-        dPhi_dt = self._dPhi_dt()
+        dN_dt = self._dN_dt() + self._Fn_t()
+        dS_dt = self._dS_dt() + self._Fs_t()
+        dPhi_dt = self._dPhi_dt() + self._Fphi_t()
 
         # injection photons equations
         if(self._slave_locked and photon):

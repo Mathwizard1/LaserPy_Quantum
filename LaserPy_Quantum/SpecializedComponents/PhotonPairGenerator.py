@@ -53,8 +53,9 @@ class PhotonPairGeneratorCrystal(DataComponent):
         self.idler: Photon = Empty_Photon
 
         # Data storage
+        # TODO: remove omega storage from Generator and move to filter
         self._simulation_data = {'omega_s':[], 'omega_i':[], 'delta_K':[], 'pair_rate':[]}
-        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$", 'delta_K':r" $(rad/m)$", 'pair_rate':r" $(per photon)$"}
+        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$", 'delta_K':r" $(rad/m)$", 'pair_rate':r" $(1/photon)$"}
 
         self._refractive_material = refractive_material
             
@@ -76,7 +77,7 @@ class PhotonPairGeneratorCrystal(DataComponent):
         # Corresponding gaussian JSA
         self._gaussian_JSA = self._1Dgaussian_JSA if(gaussian_dimension == 1) else self._2Dgaussian_JSA
 
-        self._pump_bandwidth = 0.0
+        self._pump_bandwidth = ERR_TOLERANCE
 
     def _QS(self):
         state = array([0, 0, 0, 0], dtype= complex)
@@ -100,9 +101,7 @@ class PhotonPairGeneratorCrystal(DataComponent):
         ng_i = self._group_index(degenerate_wavelength, self._polarizations.idler)
 
         sigma_wavelength = 0.88 * (degenerate_wavelength ** 2) / (2.355 * self._length * abs(ng_s - ng_i))
-        
         sigma_omega_pm = (2 * pi * UniversalConstants.C.value / (degenerate_wavelength ** 2)) * sigma_wavelength
-
         sigma_omega_s = (sigma_omega_pm ** 2 + self._pump_bandwidth ** 2) ** 0.5
 
         # Sample signal frequency
@@ -119,14 +118,15 @@ class PhotonPairGeneratorCrystal(DataComponent):
         ng_i = self._group_index(degenerate_wavelength, self._polarizations.idler)
 
         sigma_wavelength = 0.88 * (degenerate_wavelength ** 2) / (2.355 * self._length * abs(ng_s - ng_i))
-        
         sigma_omega_pm = (2 * pi * UniversalConstants.C.value / (degenerate_wavelength ** 2)) * sigma_wavelength
+        sigma_omega_s = (sigma_omega_pm ** 2 + self._pump_bandwidth ** 2) ** 0.5
 
+        # TODO: work in progress
         # Spectral Anti-Correlation Factor
-        rho = -0.999 #(ng_p - ng_s) / ((ng_p - ng_s) ** 2 + (ng_p - ng_i) ** 2) ** 0.5 
+        rho = -0.999#(ng_p - ng_s) / ((ng_p - ng_s) ** 2 + (ng_p - ng_i) ** 2) ** 0.5 
 
         mean = 0.5 * photon.frequency * ones(2)
-        cov = (sigma_omega_pm ** 2) * array([[1, rho], [rho, 1]])
+        cov = (sigma_omega_s ** 2) * array([[1, rho], [rho, 1]])
         return  RND_GEN.multivariate_normal(mean=mean, cov=cov)
 
     def set_laser(self, laser: Laser):

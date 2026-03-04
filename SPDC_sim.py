@@ -12,18 +12,19 @@ from LaserPy_Quantum.SpecializedComponents import SinglePhotonDetector
 from LaserPy_Quantum.SpecializedComponents.PhotonPairGenerator import PhotonPairGeneratorCrystal
 from LaserPy_Quantum.utils.RefractiveMaterials import Birefringent, SellmeierFormula
 
+from LaserPy_Quantum import Photon
+
 from LaserPy_Quantum.utils.HelperFunctions import (
-    fast_scatter,
-    fast_density_plot
+    fast_scatter
 )
 
-from numpy import pi, mean
+from numpy import pi, exp
 import matplotlib.pyplot as plt
 
 ############################################################################
 # Switch Laser Type
 
-from LaserPy_Quantum.Constants import LaserPyConstants
+from LaserPy_Quantum.Constants import UniversalConstants, LaserPyConstants
 LaserPyConstants.load_from_json("SPDC_Constants.json")
 
 ############################################################################
@@ -48,7 +49,7 @@ AWG.set(mBase)
 BBO = Birefringent(
     SellmeierFormula((2.7359,0.01878,0.01822,0.01354)),
     SellmeierFormula((2.3753,0.01224,0.01667,0.01516)),
-    crystal_angle= 0.86,
+    crystal_angle= 0.84,
     name="BBO"
 )
 
@@ -60,15 +61,41 @@ SPDC = PhotonPairGeneratorCrystal(
 
 ############################################################################
 
-# best_angle = 0.0
-# theta = 0.0
-# while(theta < 1):
-#     BBO.set(theta)
-    
-#     theta += 0.01
+def crystal_angle_test():
+    pump = Photon(
+        frequency = 2 * pi * UniversalConstants.C.value/ 405e-9,
+        field = 2.7102e6 * exp(1j * 0.71),
+        photon_number = 2.1511e5
+    )
 
-# exit(0)
+    BBO = Birefringent(
+        SellmeierFormula((2.7359,0.01878,0.01822,0.01354)),
+        SellmeierFormula((2.3753,0.01224,0.01667,0.01516)),
+        name="BBO"
+    )
 
+    SPDC = PhotonPairGeneratorCrystal(
+        refractive_material= BBO,
+        SPDC_type= 'II',
+        gaussian_dimension= 1,
+    )
+
+    SPDC.reset(True)
+
+    del_theta = 0.01
+    theta = 0.0
+    while(theta < 1):
+        BBO.set(theta)
+        SPDC.simulate(pump)
+        SPDC.store_data()
+        theta += del_theta
+
+    delta_K = SPDC.get_data()['delta_K']
+    print(delta_K)
+    print("Best crystal angle theta:", abs(delta_K).argmin() * del_theta)
+    exit(0)
+
+#crystal_angle_test()
 ############################################################################
 
 current_driver = CurrentDriver(AWG)
@@ -78,7 +105,7 @@ laser = Laser(name= "pump_laser")
 SPD = SinglePhotonDetector()
 
 simulator_clock = Clock(dt, sampling_rate)
-simulator_clock.set(t_unit * 10)
+simulator_clock.set(t_unit * 5) # Steady state
 
 simulator = Simulator(simulator_clock)
 
@@ -90,6 +117,16 @@ simulator.set((
 ))
 
 simulator.reset(True)
+
+simulator.simulate()
+time_data = simulator.get_data()
+
+laser.display_data(time_data)
+#SPD.display_data(time_data)
+############################################################################
+simulator_clock.set(t_unit * 10)
+
+SPDC.set_laser(laser)
 
 simulator.simulate()
 time_data = simulator.get_data()
@@ -107,4 +144,4 @@ delta_K = SPDC_data['delta_K']
 min_scaled_delta_K = (delta_K - delta_K.min()) / (delta_K.max() - delta_K.min())
 Z_scaled_delta_K = (delta_K - delta_K.mean()) / delta_K.std()
 
-fast_scatter(SPDC_data['omega_s'],SPDC_data['omega_i'], Z_scaled_delta_K)
+fast_scatter(SPDC_data['omega_s'],SPDC_data['omega_i'])

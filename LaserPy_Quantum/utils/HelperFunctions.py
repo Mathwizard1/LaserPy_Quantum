@@ -61,6 +61,7 @@ def display_class_instances_data(class_instances: tuple[DataComponent,...], time
     plt.tight_layout()
     plt.show()
         
+# TODO: finallise and do proper clean up of helpers
 def fast_scatter(x: ndarray, y: ndarray, c: ndarray|None=None, s: ndarray|None=None, title: str = "ScatterPlot"):
     fig, ax = plt.subplots(figsize=(10, 6))
     sc = ax.scatter(x, y, s=s, c=s, edgecolors='none', alpha=0.8)
