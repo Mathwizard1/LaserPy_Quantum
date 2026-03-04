@@ -92,6 +92,11 @@ class Photon:
         """wavelength (m) of the photon"""
         return 2 * pi * UniversalConstants.C.value / self.frequency
 
+    @property
+    def intensity(self) -> float:
+        """Power of the photon"""
+        return 0.5 * UniversalConstants.EPSILON_0.value * UniversalConstants.C.value * (self.amplitude ** 2)
+
     def photon_density(self, Vol: float):
         return self.photon_number / Vol
 

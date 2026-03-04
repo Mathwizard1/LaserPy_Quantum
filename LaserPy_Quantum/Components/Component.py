@@ -188,12 +188,12 @@ class Clock(Component):
     _t_final : float = `0.0`
         Time at which to stop simulation and set **running** to `False`
     """
-    def __init__(self, dt:float, sampling_rate:int = -1, name:str="default_clock"):
+    def __init__(self, dt:float, sampling_rate: int|None = None, name:str="default_clock"):
         super().__init__(name)
         self.dt = dt
         """Clock Delta time data"""
 
-        self._sampling_rate = dt * (sampling_rate if(sampling_rate > 0) else 1)
+        self._sampling_rate = dt * (sampling_rate if(sampling_rate) else 1)
         """Clock sampling rate data"""
 
         self.t = 0.0

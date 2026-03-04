@@ -4,12 +4,13 @@ from typing import Literal
 from dataclasses import dataclass
 
 from numpy import (
-    array, ndarray, ones,
+    array, ndarray, ones, clip,
     sinc,
     pi
 )
 
-from ..Components.Component import DataComponent
+from ..Components.Component import Clock
+from ..Components.Component import DataComponent, TimeComponent
 
 from ..QuantumOptics.Entangler import QuantumEntangler, QuantumStateModel
 
@@ -29,7 +30,7 @@ class ParametricTriple:
     signal: POLARIZATION_AXIS
     idler: POLARIZATION_AXIS
 
-class PhotonPairGeneratorCrystal(DataComponent):
+class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
     """
     PhotonPairGeneratorCrystal class
     """
@@ -37,7 +38,7 @@ class PhotonPairGeneratorCrystal(DataComponent):
         # PhotonPairGeneratorCrystal Specific Constants
         self._deff = LaserPyConstants.get('deff')
 
-    def __init__(self, refractive_material: RefractiveMaterial, SPDC_type: SPDC_TYPE= 'II', length: float|None = None, poling_period: float|None = None, gaussian_dimension: Literal[1, 2] = 1, name: str = "default_photon_pair_generator_crystal"):
+    def __init__(self, refractive_material: RefractiveMaterial, SPDC_type: SPDC_TYPE= 'II', crystal_length: float|None = None, poling_period: float|None = None, gaussian_dimension: Literal[1, 2] = 1, name: str = "default_photon_pair_generator_crystal"):
         super().__init__(name)
         self._setup()
 
@@ -55,7 +56,7 @@ class PhotonPairGeneratorCrystal(DataComponent):
         # Data storage
         # TODO: remove omega storage from Generator and move to filter
         self._simulation_data = {'omega_s':[], 'omega_i':[], 'delta_K':[], 'pair_rate':[]}
-        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$", 'delta_K':r" $(rad/m)$", 'pair_rate':r" $(1/photon)$"}
+        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$", 'delta_K':r" $(rad/m)$", 'pair_rate':r" $(1/s)$"}
 
         self._refractive_material = refractive_material
             
@@ -69,14 +70,15 @@ class PhotonPairGeneratorCrystal(DataComponent):
         else:
             self._polarizations = ParametricTriple('V', 'V', 'H')
 
-        if(length is None):
-            length = LaserPyConstants.get('Crystal_length')
-        self._length = length 
+        if(crystal_length is None):
+            crystal_length = LaserPyConstants.get('Crystal_length')
+        self._crystal_length = crystal_length 
         self._poling_period = poling_period    
 
         # Corresponding gaussian JSA
-        self._gaussian_JSA = self._1Dgaussian_JSA if(gaussian_dimension == 1) else self._2Dgaussian_JSA
+        self._gaussian_JSA = self._1Dgaussian_JSA #if(gaussian_dimension == 1) else self._2Dgaussian_JSA
 
+        # Pump Laser Property
         self._pump_bandwidth = ERR_TOLERANCE
 
     def _QS(self):
@@ -100,7 +102,7 @@ class PhotonPairGeneratorCrystal(DataComponent):
         ng_s = self._group_index(degenerate_wavelength, self._polarizations.signal)
         ng_i = self._group_index(degenerate_wavelength, self._polarizations.idler)
 
-        sigma_wavelength = 0.88 * (degenerate_wavelength ** 2) / (2.355 * self._length * abs(ng_s - ng_i))
+        sigma_wavelength = 0.88 * (degenerate_wavelength ** 2) / (2.355 * self._crystal_length * abs(ng_s - ng_i))
         sigma_omega_pm = (2 * pi * UniversalConstants.C.value / (degenerate_wavelength ** 2)) * sigma_wavelength
         sigma_omega_s = (sigma_omega_pm ** 2 + self._pump_bandwidth ** 2) ** 0.5
 
@@ -109,31 +111,14 @@ class PhotonPairGeneratorCrystal(DataComponent):
         omega_i = photon.frequency - omega_s
         return omega_s, omega_i
 
-    def _2Dgaussian_JSA(self, photon: Photon):
-        pump_wavelength = photon.wavelength
-        degenerate_wavelength = 2 * pump_wavelength
-
-        ng_p = self._group_index(pump_wavelength, self._polarizations.pump)
-        ng_s = self._group_index(degenerate_wavelength, self._polarizations.signal)
-        ng_i = self._group_index(degenerate_wavelength, self._polarizations.idler)
-
-        sigma_wavelength = 0.88 * (degenerate_wavelength ** 2) / (2.355 * self._length * abs(ng_s - ng_i))
-        sigma_omega_pm = (2 * pi * UniversalConstants.C.value / (degenerate_wavelength ** 2)) * sigma_wavelength
-        sigma_omega_s = (sigma_omega_pm ** 2 + self._pump_bandwidth ** 2) ** 0.5
-
-        # TODO: work in progress
-        # Spectral Anti-Correlation Factor
-        rho = -0.999#(ng_p - ng_s) / ((ng_p - ng_s) ** 2 + (ng_p - ng_i) ** 2) ** 0.5 
-
-        mean = 0.5 * photon.frequency * ones(2)
-        cov = (sigma_omega_s ** 2) * array([[1, rho], [rho, 1]])
-        return  RND_GEN.multivariate_normal(mean=mean, cov=cov)
+    # def _2Dgaussian_JSA(self, photon: Photon):
+    #     return "Not Implemented yet"
 
     def set_laser(self, laser: Laser):
         #return super().set()
         self._pump_bandwidth = laser.get_pump_bandwidth()
 
-    def simulate(self, photon: Photon):
+    def simulate(self, clock: Clock, photon: Photon):
         #return super().simulate(args)
         if self._SPDC_type == 'II':
             if (RND_GEN.random() < 0.5):
@@ -156,22 +141,16 @@ class PhotonPairGeneratorCrystal(DataComponent):
         if(self._poling_period): self.delta_K -= 2 * pi / self._poling_period
 
         # np.sinc(x) = sin(pi * x) / (pi * x)
-        phase_term = sinc(self.delta_K * self._length / (2 * pi)) ** 2
+        phase_term = sinc(self.delta_K * self._crystal_length / (2 * pi)) ** 2
 
-        gain = (self._deff * photon.frequency * photon.amplitude * self._length / (np * UniversalConstants.C.value)) ** 2
-        self.pair_rate = gain * phase_term
+        field_term = (self._deff * self._crystal_length * photon.amplitude / UniversalConstants.C.value) ** 2 / (2 * UniversalConstants.EPSILON_0.value) * (self.omega_s * self.omega_i / (np * ns * ni))
+        self.pair_rate = field_term * phase_term
 
         # Experimental
         return
 
         # Actual Pair generation
-        N_pairs = RND_GEN.poisson(self.pair_rate * photon.photon_number)
-        if (N_pairs < 1):
-            self.omega_s = ERR_TOLERANCE
-            self.omega_i = ERR_TOLERANCE
-            self.signal = Photon.from_photon(Empty_Photon)
-            self.idler = Photon.from_photon(Empty_Photon)
-            return
+        # Needs to be modelled
 
         # Other Photon data
         signal_photon.photon_number = N_pairs
@@ -185,5 +164,5 @@ class PhotonPairGeneratorCrystal(DataComponent):
 
     def input_port(self):
         #return super().input_port()
-        kwargs = {'photon': None}
+        kwargs = {'clock':None, 'photon': None}
         return kwargs

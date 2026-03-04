@@ -71,6 +71,7 @@ class Laser(DataComponent, TimeComponent):
         self.photon: Photon = Photon(ERR_TOLERANCE + 0j, self._free_running_freq)
         """Photon class data for Laser"""
 
+        # TODO fix it
         self._refractive_index = 3.4
 
         # Noise classes for simulations

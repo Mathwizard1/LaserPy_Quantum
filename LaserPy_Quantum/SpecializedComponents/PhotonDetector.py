@@ -34,6 +34,9 @@ class SinglePhotonDetector(DataComponent):
         self._simulation_data = {'intensity': []}#, 'photon_count': []}
         self._simulation_data_units = {'intensity': r" $(W/m^2)$"}#, 'photon_count': r" $(counts)$"}
 
+        # TODO: Fix it
+        self._refractive_index = 3.4
+
     def display_data(self, time_data: ndarray, simulation_keys: tuple[str, ...] | None = None):
         """SinglePhotonDetector simulate method"""
         # Time adjustment
@@ -43,8 +46,7 @@ class SinglePhotonDetector(DataComponent):
     def simulate(self, photon: Photon):
         """SinglePhotonDetector simulate method"""
         #return super().simulate(args)
-        refractive_index = 3.4
-        self.intensity = 0.5 * refractive_index * UniversalConstants.EPSILON_0.value * UniversalConstants.C.value * square(photon.amplitude)
+        self.intensity = self._refractive_index * photon.intensity
 
         # TODO: Total photon count
         # incident_photons = random.poisson(self.intensity)

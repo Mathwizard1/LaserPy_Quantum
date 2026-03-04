@@ -68,11 +68,15 @@ class Connection(TimeComponent):
                     component_kwargs[idx] = component.output_port(component_kwargs[idx])
 
         # Output device simulations
-        for idx, component in enumerate(self._output_components):
-            component.simulate(**component_kwargs[idx])
+        try:
+            for idx, component in enumerate(self._output_components):
+                component.simulate(**component_kwargs[idx])
 
-            if(component._save_simulation and clock._should_sample()):
-                component.store_data()
+                if(component._save_simulation and clock._should_sample()):
+                    component.store_data()
+        except Exception as e:
+            # Handle any unexpected exceptions
+            raise RuntimeError(f"\nDEBUG {self}:: An error occurred: {e}")
 
 class Simulator(DataComponent):
     """
