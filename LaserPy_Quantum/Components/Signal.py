@@ -1,14 +1,17 @@
-from typing import Any, Self
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from numpy import (
     mod
 )
 
-from .Component import Clock
+from itertools import count
 
 from ..Constants import ERR_TOLERANCE, RND_GEN
 
-from itertools import count
+if TYPE_CHECKING:
+    from .Component import Clock
 
 _Signal_counter = count()
 def _next_signal_id():
@@ -132,7 +135,7 @@ class SourceModule:
     def __init__(self) -> None:
         pass
 
-    def __call__(self, *args: Any, **kwds: Any) -> Any:
+    def __call__(self, *args, **kwds):
         pass
 
 ########################################################
@@ -144,7 +147,7 @@ class ArbitaryWaveGenerator:
     _SELF = None
     _SINGLETON = False
 
-    def __new__(cls, *arg, **kwargs) -> Self:
+    def __new__(cls, *arg, **kwargs):
         if(cls._SELF is None):
             cls._SELF = super().__new__(cls)
         return cls._SELF

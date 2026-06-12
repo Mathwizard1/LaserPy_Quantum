@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-from .QuantumState import QuantumState
+from typing import TYPE_CHECKING
 
-QuantumStateModel = QuantumState
+from .QuantumState import QuantumStateModel
+
+if TYPE_CHECKING:
+    from ..Photon import Photon
 
 class QuantumEntangler:
     def __init__(self, photons: tuple[Photon,...], quantum_state: QuantumStateModel|None= None, sync= True) -> None:
@@ -39,5 +42,3 @@ class QuantumEntangler:
 
     # def __del__(self):
     #     print(f"DEBUG: QE id:{id(self)} has been destroyed.")
-
-from ..Photon import Photon

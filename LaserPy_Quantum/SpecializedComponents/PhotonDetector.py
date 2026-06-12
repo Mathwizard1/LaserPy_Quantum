@@ -22,7 +22,6 @@ class SinglePhotonDetector(DataComponent):
 
     def __init__(self, name: str = "default_single_photon_detector"):
         super().__init__(name)
-        self._setup()
 
         self.intensity = 0
         """intensity data for SinglePhotonDetector"""
@@ -33,6 +32,7 @@ class SinglePhotonDetector(DataComponent):
         # Data storage
         self._simulation_data = {'intensity': []}#, 'photon_count': []}
         self._simulation_data_units = {'intensity': r" $(W/m^2)$"}#, 'photon_count': r" $(counts)$"}
+        self._default_plot_functions()
 
         # TODO: Fix it
         self._refractive_index = 3.4

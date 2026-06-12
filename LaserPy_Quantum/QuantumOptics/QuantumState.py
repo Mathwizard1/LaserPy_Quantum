@@ -142,3 +142,5 @@ class QuantumState:
             bitstring = format(k, f'0{self.n_qubits}b')
             counts[bitstring] += 1
         return dict(counts)
+
+QuantumStateModel = QuantumState

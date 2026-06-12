@@ -65,7 +65,7 @@ class LaserPyConstants:
             with target_path.open('r') as f:
                 cls._Constants = json.load(f)
         else:
-            raise FileNotFoundError(f"Warning: {filepath} not found in {Path.cwd()} or {Path(__file__).parent}")
+            raise FileNotFoundError(f"Warning: {filepath} not found in {Path.cwd()}")
 
     @classmethod
     def get(cls, key, default=1.0):
@@ -84,6 +84,9 @@ ERR_TOLERANCE = 1.0e-12
 
 FIG_WIDTH = 12
 FIG_HEIGHT = 6
+
+STEADY_COUNTER = 25
+STEADY_STATE_ERR = 1.0e-5
 
 RND_GEN = default_rng()
 

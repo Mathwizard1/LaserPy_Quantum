@@ -20,7 +20,7 @@ modulation_bits = [0] * 20
 dt = 1e-12
 t_unit = 1e-9
 t_final = t_unit * len(modulation_bits) / 2
-sampling_rate = 2
+sampling_rate = 1
 
 RESET_MODE = True
 
@@ -85,7 +85,7 @@ simulator.reset(True)
 simulator.simulate()
 time_data = simulator.get_data()
 
-#display_class_instances_data((master_laser, slave_laser), time_data)
+display_class_instances_data((master_laser, slave_laser), time_data)
 
 #exit(code= 0)
 ############################################################################
@@ -108,6 +108,8 @@ time_data = simulator.get_data()
 ############################################################################
 
 modulation_bits = (0,0) + (1,0,1,0,1,1,1,0,0,1) # Sequence
+#modulation_bits = (0,0) + (1,) * 10             # Sequence
+#modulation_bits = (0,0) + (0,) * 10             # Sequence
 mod_func = ModulationFunction("modulation_function", t_unit, dt, modulation_bits)
 
 if(RESET_MODE):
@@ -127,5 +129,5 @@ AMZI.set_phases(short_arm_phase= get_time_delay_phase_correction(slave_laser, ti
 simulator.simulate()
 time_data = simulator.get_data()
 
-#display_class_instances_data((master_laser, slave_laser), time_data)
+display_class_instances_data((master_laser, slave_laser), time_data)
 AMZI.display_SPD_data(time_data)

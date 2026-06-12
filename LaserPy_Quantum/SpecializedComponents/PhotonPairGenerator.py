@@ -1,5 +1,6 @@
 from __future__ import annotations
-from typing import Literal
+
+from typing import Literal, TYPE_CHECKING
 
 from dataclasses import dataclass
 
@@ -9,18 +10,22 @@ from numpy import (
     pi
 )
 
-from ..Components.Component import Clock
 from ..Components.Component import DataComponent, TimeComponent
 
 from ..QuantumOptics.Entangler import QuantumEntangler, QuantumStateModel
 
-from .Laser import Laser
-
-from ..utils.RefractiveMaterials import POLARIZATION_AXIS, RefractiveMaterial
+from ..utils.RefractiveMaterials import POLARIZATION_AXIS
 
 from ..Constants import UniversalConstants, LaserPyConstants, ERR_TOLERANCE, RND_GEN
 
 from ..Photon import Photon, Empty_Photon
+
+if TYPE_CHECKING:
+    from ..Components.Component import Clock
+
+    from .Laser import Laser
+
+    from ..utils.RefractiveMaterials import RefractiveMaterial
 
 SPDC_TYPE = Literal['0', 'I', 'II']
 
@@ -40,13 +45,8 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
 
     def __init__(self, refractive_material: RefractiveMaterial, SPDC_type: SPDC_TYPE= 'II', crystal_length: float|None = None, poling_period: float|None = None, gaussian_dimension: Literal[1, 2] = 1, name: str = "default_photon_pair_generator_crystal"):
         super().__init__(name)
-        self._setup()
-
-        self.omega_s = ERR_TOLERANCE
-        self.omega_i = ERR_TOLERANCE
 
         self.delta_K = ERR_TOLERANCE
-
         self.pair_rate = ERR_TOLERANCE
 
         self.photon: Photon = Empty_Photon
@@ -54,9 +54,9 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
         self.idler: Photon = Empty_Photon
 
         # Data storage
-        # TODO: remove omega storage from Generator and move to filter
-        self._simulation_data = {'omega_s':[], 'omega_i':[], 'delta_K':[], 'pair_rate':[]}
-        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$", 'delta_K':r" $(rad/m)$", 'pair_rate':r" $(1/s)$"}
+        self._simulation_data = {'delta_K':[], 'pair_rate':[]}
+        self._simulation_data_units = {'delta_K':r" $(rad/m)$", 'pair_rate':r" $(1/s)$"}
+        self._default_plot_functions()
 
         self._refractive_material = refractive_material
             
@@ -115,7 +115,6 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
     #     return "Not Implemented yet"
 
     def set_laser(self, laser: Laser):
-        #return super().set()
         self._pump_bandwidth = laser.get_pump_bandwidth()
 
     def simulate(self, clock: Clock, photon: Photon):
@@ -126,11 +125,11 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
             else:
                 self._polarizations.signal, self._polarizations.idler = 'H', 'V'
 
-        self.omega_s, self.omega_i = self._gaussian_JSA(photon)
+        omega_s, omega_i = self._gaussian_JSA(photon)
 
         self.photon = Photon.from_photon(photon)
-        signal_photon = Photon(frequency= self.omega_s)
-        idler_photon = Photon(frequency= self.omega_i)
+        signal_photon = Photon(frequency= omega_s)
+        idler_photon = Photon(frequency= omega_i)
 
         # Phase dependent terms
         np = self._refractive_material.n(photon.wavelength, self._polarizations.pump)
@@ -143,8 +142,11 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
         # np.sinc(x) = sin(pi * x) / (pi * x)
         phase_term = sinc(self.delta_K * self._crystal_length / (2 * pi)) ** 2
 
-        field_term = (self._deff * self._crystal_length * photon.amplitude / UniversalConstants.C.value) ** 2 / (2 * UniversalConstants.EPSILON_0.value) * (self.omega_s * self.omega_i / (np * ns * ni))
+        field_term = (self._deff * self._crystal_length * photon.amplitude / UniversalConstants.C.value) ** 2 / (2 * UniversalConstants.EPSILON_0.value) * (omega_s * omega_i / (np * ns * ni))
         self.pair_rate = field_term * phase_term
+
+        self.signal = signal_photon
+        self.idler = idler_photon
 
         # Experimental
         return
@@ -158,9 +160,6 @@ class PhotonPairGeneratorCrystal(DataComponent, TimeComponent):
 
         # Global state initialization
         QuantumEntangler((signal_photon, idler_photon), self._QS())
-
-        self.signal = signal_photon
-        self.idler = idler_photon
 
     def input_port(self):
         #return super().input_port()

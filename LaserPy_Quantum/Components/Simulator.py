@@ -1,3 +1,8 @@
+from __future__ import annotations
+import traceback
+
+from typing import TYPE_CHECKING
+
 import matplotlib.pyplot as plt
 
 from numpy import (
@@ -7,11 +12,13 @@ from numpy import (
 from ..Constants import FIG_WIDTH, FIG_HEIGHT
 
 from .Component import Component
-from .Component import Clock
-from .Component import TimeComponent
 from .Component import DataComponent
 
-class Connection(TimeComponent):
+if TYPE_CHECKING:
+    from .Component import Clock
+
+
+class Connection(Component):
     """
     Connection class
     """
@@ -27,6 +34,12 @@ class Connection(TimeComponent):
         if(isinstance(output_components, Component)):
             output_components = (output_components,)
         self._output_components = output_components
+
+        # Input-Output device ports
+        self.component_kwargs = []
+        for idx, component in enumerate(self._output_components):
+            self.component_kwargs.append(component.input_port())
+        #print(f"DEBUG:: {self.component_kwargs}")
 
     def reset_data(self):
         """Connection reset_data method"""
@@ -53,30 +66,31 @@ class Connection(TimeComponent):
     def simulate(self, clock: Clock):
         """Connection simulate method"""
         #return super().simulate(clock)
-        
-        # Input-Output device ports
-        component_kwargs = []
-        for idx, component in enumerate(self._output_components):
-            component_kwargs.append(component.input_port())
-            if('clock' in component_kwargs[idx]):
-                component_kwargs[idx]['clock'] = clock
 
         # Input devices required
-        if(self._input_components):
-            for idx in range(len(component_kwargs)):
+        for idx in range(len(self.component_kwargs)):
+            if(self._input_components):
                 for component in self._input_components:
-                    component_kwargs[idx] = component.output_port(component_kwargs[idx])
+                    component.output_port(self.component_kwargs[idx])
+
+            if('clock' in self.component_kwargs[idx]):
+                self.component_kwargs[idx]['clock'] = clock
 
         # Output device simulations
         try:
             for idx, component in enumerate(self._output_components):
-                component.simulate(**component_kwargs[idx])
+                component.simulate(**self.component_kwargs[idx])
 
                 if(component._save_simulation and clock._should_sample()):
                     component.store_data()
         except Exception as e:
             # Handle any unexpected exceptions
-            raise RuntimeError(f"\nDEBUG {self}:: An error occurred: {e}")
+            raise RuntimeError(f"\nDEBUG {self}:: An unexpected error occurred: {traceback.format_exc()}")
+
+    def input_port(self):
+        #return super().input_port()
+        kwargs = {'clock':None}
+        return kwargs
 
 class Simulator(DataComponent):
     """
@@ -121,7 +135,7 @@ class Simulator(DataComponent):
 
         time_data = array(self._simulation_data)
 
-        plt.plot(time_data, time_data, label="Time")
+        plt.plot(time_data, label="Time")
         plt.xlabel(self._simulation_data_units)
         plt.ylabel(self._simulation_data_units)
         plt.grid()

@@ -14,7 +14,9 @@ from LaserPy_Quantum.utils.RefractiveMaterials import Birefringent, SellmeierFor
 
 from LaserPy_Quantum import Photon
 
-from LaserPy_Quantum.utils.HelperFunctions import (
+from LaserPy_Quantum.SpecializedComponents.SimpleDevices import SPDCFilter
+
+from LaserPy_Quantum.utils.DisplayFunctions import (
     fast_scatter
 )
 
@@ -30,7 +32,8 @@ LaserPyConstants.load_from_json("SPDC_Constants.json")
 ############################################################################
 
 # Control Constants (all in SI units)
-dt = 1e-12
+dt = 1e-9
+step = 1e-6
 sampling_rate = 10
 
 # Current Constants
@@ -56,6 +59,8 @@ SPDC = PhotonPairGeneratorCrystal(
     refractive_material= BBO,
     SPDC_type= 'II',
 )
+
+SPDC_filter = SPDCFilter()
 
 ############################################################################
 
@@ -103,13 +108,14 @@ laser = Laser(name= "pump_laser")
 SPD = SinglePhotonDetector()
 
 simulator = Simulator(Clock(dt, sampling_rate))
-simulator.simulation_clock.set(5e-9) # Steady state 5ns simulation
+simulator.simulation_clock.set(5 * step) # Steady state 5ns simulation
 
 simulator.set((
     Connection(None, current_driver),
     Connection(current_driver, laser),
-    Connection(laser, SPD),
+    #Connection(laser, SPD),
     Connection(laser, SPDC),
+    Connection(SPDC, SPDC_filter),
 ))
 
 simulator.reset(True)
@@ -118,11 +124,11 @@ simulator.simulate()
 time_data = simulator.get_data()
 
 laser.display_data(time_data)
-SPD.display_data(time_data)
+#SPD.display_data(time_data)
 ############################################################################
 simulator.reset_data()
 
-simulator.simulation_clock.set(10e-9)
+simulator.simulation_clock.set(10 * step)
 
 # Laser and SPD do not store data
 laser.reset(False)
@@ -135,7 +141,7 @@ time_data = simulator.get_data()
 
 SPDC.display_data(time_data)
 
-SPDC_data = SPDC.get_data()
+SPDC_data = SPDC_filter.get_data()
 #print(SPDC_data.keys())
 
 fast_scatter(SPDC_data['omega_s'],SPDC_data['omega_i'])

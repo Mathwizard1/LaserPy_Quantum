@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from numpy import (
     ndarray,
     array,
@@ -7,7 +9,8 @@ from numpy import (
     sqrt,
 )
 
-from ..Photon import Photon
+if TYPE_CHECKING:
+    from ..Photon import Photon
 
 class Gates:
     @staticmethod

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import matplotlib.pyplot as plt
-
 from numpy import (
     ndarray,
     array, zeros
 )
 
-from ..Constants import FIG_WIDTH, FIG_HEIGHT
+from ..utils.DisplayFunctions import DataRenderer
+
+from ..Constants import ERR_TOLERANCE, STEADY_COUNTER, STEADY_STATE_ERR
 
 class CLASSID:
     """
@@ -61,6 +61,8 @@ class Component(CLASSID):
     """
     def __init__(self, name:str="default_component"):
         super().__init__()
+        self._setup()
+
         self.name = name
         """Component name data"""
 
@@ -77,6 +79,9 @@ class Component(CLASSID):
             Component: {self.name} id:{self.class_id}
         """
         return f"Component: {self.name} id:{self.class_id}"
+
+    def _setup(self):
+        pass
 
     def store_data(self):
         """
@@ -143,7 +148,7 @@ class Component(CLASSID):
         kwargs = {}
         return kwargs
 
-    def output_port(self, kwargs:dict={}):
+    def output_port(self, kwargs:dict):
         """
         Component output port method (to override)
 
@@ -188,7 +193,7 @@ class Clock(Component):
     _t_final : float = `0.0`
         Time at which to stop simulation and set **running** to `False`
     """
-    def __init__(self, dt:float, sampling_rate: int|None = None, name:str="default_clock"):
+    def __init__(self, dt:float, sampling_rate: int|None = None, steady_counter: int|None = None, name:str="default_clock"):
         super().__init__(name)
         self.dt = dt
         """Clock Delta time data"""
@@ -207,6 +212,9 @@ class Clock(Component):
 
         self._t_final = 0.0
         """Clock final time data"""
+
+        self._steady_counter = steady_counter if(steady_counter) else STEADY_COUNTER
+        """Clock steady counter data for steady state"""
 
     def set(self, t_final:float, t:float|None=None):
         """
@@ -252,9 +260,9 @@ class Clock(Component):
         bool
             Returns `True` only when **_t_sample** is `0.0`
         """
-        return (self._t_sample == 0.0)
+        return (self._t_sample < ERR_TOLERANCE)
 
-    def output_port(self, kwargs: dict = {}):
+    def output_port(self, kwargs: dict):
         """
         Clock output port method
 
@@ -277,7 +285,7 @@ class TimeComponent(Component):
 
     This class is the base class for all components which are time dependent on clock data.
 
-    It provides methods for simulate() and input_port() based on clock data.
+    It provides methods for update(), simulate() and input_port() based on clock data.
 
     Parameters
     ----------
@@ -287,19 +295,44 @@ class TimeComponent(Component):
     def __init__(self, name:str="default_time_component"):
         super().__init__(name)
 
-    def simulate(self, clock:Clock):
-        """
-        TimeComponent simulate method (to override)
+        self._dt = ERR_TOLERANCE
 
-        Parameters
-        ----------
-        clock : **Clock**
-            
-        Empty method
-        ------------
-        """
-        #return super().simulate(args)
-        pass
+    def update(self, clock: Clock, *args, **kwargs) -> tuple[dict[str, float], dict[str, float]]:
+        dState = {'key' : 1.0}
+        errState = {'key': 1.0}
+        return dState, errState
+
+    def coarse_update(self, N_steps: float, dState: dict[str, float], clock: Clock, *args, **kwargs):
+        for key in dState:
+            unit = getattr(self, key)
+            unit += (N_steps - 1) * (dState[key] * self._dt)
+            setattr(self, key, unit)
+
+    def _aggregate(self, errState: dict[str, float]):
+        total_val = sum(errState.values())
+        return total_val / len(errState)
+
+    def simulate(self, clock: Clock, *args, **kwargs):
+        N_steps = max(1, int(clock.dt / self._dt))
+        patience = clock._steady_counter
+
+        while(N_steps):
+            dState, errState = self.update(clock, *args, **kwargs)
+            metric = self._aggregate(errState)
+
+            if(metric <= STEADY_STATE_ERR):
+                if(patience):
+                    patience -= 1
+                else:
+                    # steady state reached
+                    self.coarse_update(N_steps, dState, clock, *args, **kwargs)
+                    self.update(clock, *args, **kwargs)
+                    #print(f"\nDEBUG::Steady state skipping {N_steps}.")
+                    break
+            else:
+                patience = clock._steady_counter
+
+            N_steps -= 1
 
     def input_port(self):
         """
@@ -342,6 +375,12 @@ class DataComponent(Component):
         self._simulation_data_units = {}
         """DataComponent simulation data units"""
 
+        self._plot_func_map = {}
+        """DataComponent plot functions map"""
+
+    def _default_plot_functions(self):
+        self._plot_func_map = {key: "plot" for key in self._simulation_data_units}
+
     def _handle_display_data(self, time_data: ndarray):
         """
         DataComponent _handle_display_data method
@@ -361,12 +400,12 @@ class DataComponent(Component):
         if(self._handle_get_data()):
             return True
         elif(time_data is None):
-            print(f"{self.name} id:{self.class_id} got None for time_data")
+            print(f"DEBUG::{self.name} id:{self.class_id} got None for time_data")
             return True
         else:
             for key in self._simulation_data:
                 if(len(time_data) != len(self._simulation_data[key])):
-                    print(f"{self.name} id:{self.class_id} {key} has {len(self._simulation_data[key])} while time_data has {len(time_data)}")
+                    print(f"DEBUG::{self.name} id:{self.class_id} {key} has {len(self._simulation_data[key])} while time_data has {len(time_data)}")
                     return True
         return False
 
@@ -382,10 +421,10 @@ class DataComponent(Component):
             Returns `True` when data is not saved or empty due to errors
         """
         if(not self._save_simulation):
-            print(f"{self.name} id:{self.class_id} did not save simulation data")
+            print(f"DEBUG::{self.name} id:{self.class_id} did not save simulation data")
             return True
         elif(len(self._simulation_data) == 0):
-            print(f"{self.name} id:{self.class_id} simulation data is empty")
+            print(f"DEBUG::{self.name} id:{self.class_id} simulation data is empty")
             return True
         return False
 
@@ -421,40 +460,13 @@ class DataComponent(Component):
         simulation_keys: tuple[str, ...] = `None`
             An optional tuple of strings containing keys for which to plot data, Default all defined keys
         """        
-        
         # Handle cases
         if(self._handle_display_data(time_data)):
-            print(f"{self.name}id:{self.class_id} cannot display data")
+            print(f"DEBUG::{self.name}id:{self.class_id} cannot display data")
             return
 
-        plt.figure(figsize=(FIG_WIDTH, FIG_HEIGHT))
-
-        key_tuple = tuple(self._simulation_data_units)
-        
-        # Display fixed tuple of data
-        if(simulation_keys):
-            key_list = []
-            for key in simulation_keys:
-                if(key in self._simulation_data_units):
-                    key_list.append(key)
-            key_tuple = tuple(key_list)
-
-        max_hf_plots = 1 + (len(key_tuple) >> 1)
-        sub_plot_idx = 1
-        for key in key_tuple:
-            plt.subplot(max_hf_plots, 2, sub_plot_idx)
-            plt.plot(time_data, array(self._simulation_data[key]), label=f"{key}")
-
-            plt.xlabel(r"Time $(s)$")
-            plt.ylabel(key.capitalize() + self._simulation_data_units[key])
-            
-            plt.grid()
-            plt.legend()
-            sub_plot_idx += 1
-
-        plt.suptitle(f"{self.name} {self.__class__.__name__}_id:{self.class_id}")
-        plt.tight_layout()
-        plt.show()
+        title = f"{self.name} ({self.__class__.__name__}) ID:{self.class_id}"
+        DataRenderer.render_2D((self,), time_data, simulation_keys, title)
 
     def get_data(self):
         """DataComponent get_data method"""
@@ -483,7 +495,7 @@ class DataComponent(Component):
         #return super().reset()
         self._save_simulation = save_simulation
 
-    def output_port(self, kwargs:dict={}):
+    def output_port(self, kwargs:dict):
         """DataComponent output port method to override"""
         #return super().output_port(kwargs)
         for key in kwargs:

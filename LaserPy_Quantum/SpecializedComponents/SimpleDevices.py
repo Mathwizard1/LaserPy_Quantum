@@ -5,7 +5,9 @@ from numpy import (
     pi
 )
 
-from ..Components.Component import Component
+from ..Components.Component import Component, DataComponent
+
+from ..Constants import ERR_TOLERANCE
 
 from ..Photon import Photon, Empty_Photon
 
@@ -49,7 +51,7 @@ class PhaseCell(Component):
         kwargs = {'photon':None}
         return kwargs
     
-    def output_port(self, kwargs: dict = {}):
+    def output_port(self, kwargs: dict):
         """PhaseCell output port method"""
         #return super().output_port(kwargs)
         kwargs['photon'] = self._photon
@@ -124,9 +126,37 @@ class BeamSplitter(Component):
         kwargs = {'photon':None, 'photon_port2':None}
         return kwargs
     
-    def output_port(self, kwargs: dict = {}):
+    def output_port(self, kwargs: dict):
         """BeamSplitter output port method"""
         #return super().output_port(kwargs)
         kwargs['photon'] = self._photon_transmitted
         kwargs['photon_port2'] = self._photon_reflected
+        return kwargs
+    
+class SPDCFilter(DataComponent):
+    def __init__(self, name: str = "default_spdc_filter"):
+        super().__init__(name)
+
+        self.omega_s = ERR_TOLERANCE
+        self.omega_i = ERR_TOLERANCE
+
+        self.signal: Photon = Empty_Photon
+        self.idler: Photon = Empty_Photon
+
+        # Data Storage
+        self._simulation_data = {'omega_s':[], 'omega_i':[]}
+        self._simulation_data_units = {'omega_s':r" $(Hz)$", 'omega_i':r" $(Hz)$"}
+        self._default_plot_functions()
+
+    def simulate(self, signal: Photon, idler: Photon):
+        #return super().simulate(args)
+        self.omega_s = signal.frequency
+        self.omega_i = idler.frequency
+
+        self.signal = Photon.from_photon(signal)
+        self.idler = Photon.from_photon(idler)
+
+    def input_port(self):
+        #return super().input_port()
+        kwargs = {'signal':None, 'idler': None}
         return kwargs

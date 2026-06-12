@@ -10,6 +10,8 @@ from numpy import (
 
 from itertools import count
 
+from .QuantumOptics.Entangler import QuantumEntangler
+
 from .Constants import UniversalConstants, ERR_TOLERANCE
 
 _Photon_counter = count()
@@ -107,5 +109,3 @@ class Photon:
         return QE
     
 Empty_Photon = Photon()
-
-from .QuantumOptics.Entangler import QuantumEntangler

@@ -1,10 +1,15 @@
 from __future__ import annotations
 
-from ..Components.Component import Clock
+from typing import TYPE_CHECKING
+
 from ..Components.Component import TimeComponent
 
 from ..Components.Signal import ArbitaryWave
-from ..Components.Signal import ArbitaryWaveGenerator
+
+if TYPE_CHECKING:
+    from ..Components.Component import Clock
+
+    from ..Components.Signal import ArbitaryWaveGenerator
 
 class ModulationFunction(ArbitaryWave):
     """ 
@@ -88,7 +93,7 @@ class CurrentDriver(TimeComponent):
         else:
             self._current = self._AWG.simulate(clock, self._modulation_OFF)
 
-    def output_port(self, kwargs: dict = {}):
+    def output_port(self, kwargs: dict):
         """CurrentDriver output port method"""
         #return super().output_port(kwargs)
         kwargs['current'] = self._current

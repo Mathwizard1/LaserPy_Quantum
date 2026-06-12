@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from numpy import (
     ndarray,
     empty, zeros
 )
 
 from ..Components.Component import Component
-from ..Components.Component import Clock
 
 from .PhotonDetector import SinglePhotonDetector
 
@@ -15,7 +16,10 @@ from .SimpleDevices import BeamSplitter
 
 from ..Photon import Photon, Empty_Photon, Photon_dtype
 
-from ..utils.HelperFunctions import display_class_instances_data
+from ..utils.DisplayFunctions import display_class_instances_data
+
+if TYPE_CHECKING:
+    from ..Components.Component import Clock
 
 class AsymmetricMachZehnderInterferometer(Component):
     """
