@@ -29,7 +29,7 @@ from .SpecializedComponents import AsymmetricMachZehnderInterferometer
 from .Photon import Photon
 
 from .utils import (
-    SellmeierFormula,
+    SellmeierModel,
     Isotropic,
     Birefringent,
 
@@ -64,7 +64,7 @@ __all__ = [
 
     "Photon",
 
-    "SellmeierFormula",
+    "SellmeierModel",
     "Isotropic",
     "Birefringent",
 

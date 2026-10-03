@@ -8,8 +8,11 @@ from .HelperFunctions import (
     get_time_delay_phase_correction
 )
 
+from .Models import (
+    SellmeierModel,
+)
+
 from .RefractiveMaterials import (
-    SellmeierFormula,
     RefractiveMaterial,
     Isotropic,
     Birefringent,
@@ -19,7 +22,7 @@ __all__ = [
     "display_class_instances_data",
     "get_time_delay_phase_correction",
 
-    "SellmeierFormula",
+    "SellmeierModel",
     "RefractiveMaterial",
     "Isotropic",
     "Birefringent"

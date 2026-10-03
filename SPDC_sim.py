@@ -10,7 +10,8 @@ from LaserPy_Quantum import Laser
 from LaserPy_Quantum.SpecializedComponents import SinglePhotonDetector
 
 from LaserPy_Quantum.SpecializedComponents.PhotonPairGenerator import PhotonPairGeneratorCrystal
-from LaserPy_Quantum.utils.RefractiveMaterials import Birefringent, SellmeierFormula
+from LaserPy_Quantum.utils.RefractiveMaterials import Birefringent
+from LaserPy_Quantum.utils.Models import SellmeierModel
 
 from LaserPy_Quantum import Photon
 
@@ -49,15 +50,15 @@ AWG.set(mBase)
 ############################################################################
 
 BBO = Birefringent(
-    SellmeierFormula((2.7359,0.01878,0.01822,0.01354)),
-    SellmeierFormula((2.3753,0.01224,0.01667,0.01516)),
+    SellmeierModel((2.7359,0.01878,0.01822,0.01354)),
+    SellmeierModel((2.3753,0.01224,0.01667,0.01516)),
     crystal_angle= 0.84,
     name="BBO"
 )
 
 SPDC = PhotonPairGeneratorCrystal(
     refractive_material= BBO,
-    SPDC_type= 'II',
+    spdc_type= 'II',
 )
 
 SPDC_filter = SPDCFilter()
@@ -72,14 +73,14 @@ def crystal_angle_test():
     )
 
     BBO = Birefringent(
-        SellmeierFormula((2.7359,0.01878,0.01822,0.01354)),
-        SellmeierFormula((2.3753,0.01224,0.01667,0.01516)),
+        SellmeierModel((2.7359,0.01878,0.01822,0.01354)),
+        SellmeierModel((2.3753,0.01224,0.01667,0.01516)),
         name="BBO"
     )
 
     SPDC = PhotonPairGeneratorCrystal(
         refractive_material= BBO,
-        SPDC_type= 'II',
+        spdc_type= 'II',
     )
 
     sample_clock = Clock(dt)
@@ -107,11 +108,12 @@ current_driver.set(mBase)
 laser = Laser(name= "pump_laser")
 SPD = SinglePhotonDetector()
 
-simulator = Simulator(Clock(dt, sampling_rate))
-simulator.simulation_clock.set(5 * step) # Steady state 5ns simulation
+simulator_clock = Clock(dt, sampling_rate)
+simulator = Simulator(simulator_clock)
+simulator.simulation_clock.set(5 * step) # Steady state simulation
 
 simulator.set((
-    Connection(None, current_driver),
+    Connection(simulator_clock, current_driver),
     Connection(current_driver, laser),
     #Connection(laser, SPD),
     Connection(laser, SPDC),

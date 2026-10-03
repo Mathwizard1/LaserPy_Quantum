@@ -134,6 +134,9 @@ class BeamSplitter(Component):
         return kwargs
     
 class SPDCFilter(DataComponent):
+    """
+    SPDCFilter class
+    """
     def __init__(self, name: str = "default_spdc_filter"):
         super().__init__(name)
 
