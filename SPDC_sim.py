@@ -59,6 +59,7 @@ BBO = Birefringent(
 SPDC = PhotonPairGeneratorCrystal(
     refractive_material= BBO,
     spdc_type= 'II',
+    gaussian_dimension= 2
 )
 
 SPDC_filter = SPDCFilter()

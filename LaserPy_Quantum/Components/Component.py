@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import ClassVar
+
 from numpy import (
     ndarray,
     array, zeros
@@ -21,7 +23,7 @@ class CLASSID:
         Id of the child class, based on that particular classes' instance sequence
     """
     ######  Special Component Registry  #######
-    _Component_registry = {}
+    _Component_registry: ClassVar[dict[str, list[Component]]] = {}
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -325,7 +327,7 @@ class TimeComponent(Component):
                     patience -= 1
                 else:
                     # steady state reached
-                    self.coarse_update(N_steps, dState, clock, *args, **kwargs)
+                    self.coarse_update(N_steps - 1, dState, clock, *args, **kwargs)
                     self.update(clock, *args, **kwargs)
                     #print(f"\nDEBUG::Steady state skipping {N_steps}.")
                     break
