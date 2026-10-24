@@ -72,7 +72,12 @@
            <div itemprop="articleBody">
              
   <h1>Source code for LaserPy_Quantum.Components.Simulator</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">array</span>
@@ -81,20 +86,22 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">FIG_WIDTH</span><span class="p">,</span> <span class="n">FIG_HEIGHT</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Component</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeComponent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataComponent</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
+
 
 <div class="viewcode-block" id="Connection">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Connection">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Connection</span><span class="p">(</span><span class="n">TimeComponent</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Connection</span><span class="p">(</span><span class="n">Component</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Connection class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">_input_components</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">_output_components</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">]</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_components</span><span class="p">:</span><span class="n">Component</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">]</span><span class="o">|</span><span class="kc">None</span><span class="p">,</span> <span class="n">output_components</span><span class="p">:</span><span class="n">Component</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">&quot;default_connection&quot;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_components</span><span class="p">:</span><span class="n">Component</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">]</span><span class="o">|</span><span class="kc">None</span><span class="p">,</span> <span class="n">output_components</span><span class="p">:</span><span class="n">Component</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Component</span><span class="p">,</span><span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">"default_connection"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">if</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">input_components</span><span class="p">,</span> <span class="n">Component</span><span class="p">)):</span>
             <span class="n">input_components</span> <span class="o">=</span> <span class="p">(</span><span class="n">input_components</span><span class="p">,)</span>
@@ -104,10 +111,16 @@
             <span class="n">output_components</span> <span class="o">=</span> <span class="p">(</span><span class="n">output_components</span><span class="p">,)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span> <span class="o">=</span> <span class="n">output_components</span>
 
+        <span class="c1"># Input-Output device ports</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">component</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">input_port</span><span class="p">())</span>
+        <span class="c1">#print(f"DEBUG:: {self.component_kwargs}")</span>
+
 <div class="viewcode-block" id="Connection.reset_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Connection.reset_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Connection reset_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Connection reset_data method"""</span>
         <span class="c1"># Output devices reset</span>
         <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">:</span>
             <span class="n">component</span><span class="o">.</span><span class="n">reset_data</span><span class="p">()</span>
@@ -121,7 +134,7 @@
 <div class="viewcode-block" id="Connection.reset">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Connection.reset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">save_simulation</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Connection reset method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Connection reset method"""</span>
         <span class="c1">#return super().reset()</span>
         <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">:</span>
             <span class="n">component</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">save_simulation</span><span class="p">)</span>
@@ -135,49 +148,57 @@
 <div class="viewcode-block" id="Connection.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Connection.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clock</span><span class="p">:</span> <span class="n">Clock</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Connection simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Connection simulate method"""</span>
         <span class="c1">#return super().simulate(clock)</span>
-        
-        <span class="c1"># Input-Output device ports</span>
-        <span class="n">component_kwargs</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">component</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">):</span>
-            <span class="n">component_kwargs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">input_port</span><span class="p">())</span>
-            <span class="k">if</span><span class="p">(</span><span class="s1">&#39;clock&#39;</span> <span class="ow">in</span> <span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">]):</span>
-                <span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">][</span><span class="s1">&#39;clock&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">clock</span>
 
         <span class="c1"># Input devices required</span>
-        <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_input_components</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">component_kwargs</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="p">)):</span>
+            <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_input_components</span><span class="p">):</span>
                 <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_input_components</span><span class="p">:</span>
-                    <span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">component</span><span class="o">.</span><span class="n">output_port</span><span class="p">(</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
+                    <span class="n">component</span><span class="o">.</span><span class="n">output_port</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
+
+            <span class="k">if</span><span class="p">(</span><span class="s1">'clock'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">]):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">][</span><span class="s1">'clock'</span><span class="p">]</span> <span class="o">=</span> <span class="n">clock</span>
 
         <span class="c1"># Output device simulations</span>
-        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">component</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">):</span>
-            <span class="n">component</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="o">**</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">component</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output_components</span><span class="p">):</span>
+                <span class="n">component</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">component_kwargs</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
 
-            <span class="k">if</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">_save_simulation</span> <span class="ow">and</span> <span class="n">clock</span><span class="o">.</span><span class="n">_should_sample</span><span class="p">()):</span>
-                <span class="n">component</span><span class="o">.</span><span class="n">store_data</span><span class="p">()</span></div>
+                <span class="k">if</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">_save_simulation</span> <span class="ow">and</span> <span class="n">clock</span><span class="o">.</span><span class="n">_should_sample</span><span class="p">()):</span>
+                    <span class="n">component</span><span class="o">.</span><span class="n">store_data</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># Handle any unexpected exceptions</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">DEBUG </span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2">:: An unexpected error occurred: </span><span class="si">{</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Connection.input_port">
+<a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Connection.input_port">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1">#return super().input_port()</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'clock'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">kwargs</span></div>
 </div>
 
 
 <div class="viewcode-block" id="Simulator">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Simulator</span><span class="p">(</span><span class="n">DataComponent</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Simulator class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">simulation_clock</span><span class="p">:</span><span class="n">Clock</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">&quot;default_simulator&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">simulation_clock</span><span class="p">:</span><span class="n">Clock</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">"default_simulator"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">simulation_clock</span><span class="p">:</span><span class="n">Clock</span> <span class="o">=</span> <span class="n">simulation_clock</span>
 
         <span class="c1"># Data storage</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">&quot; $(s)$&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">" $(s)$"</span>
 
 <div class="viewcode-block" id="Simulator.store_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.store_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">store_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator store_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator store_data method"""</span>
         <span class="c1">#return super().store_data()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">simulation_clock</span><span class="o">.</span><span class="n">t</span><span class="p">)</span></div>
 
@@ -185,7 +206,7 @@
 <div class="viewcode-block" id="Simulator.reset_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.reset_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator reset_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator reset_data method"""</span>
         <span class="c1">#return super().reset_data()</span>
         <span class="c1"># Clock reset</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">simulation_clock</span><span class="o">.</span><span class="n">running</span> <span class="o">=</span> <span class="kc">True</span>
@@ -201,19 +222,19 @@
 <div class="viewcode-block" id="Simulator.display_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.display_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">display_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator display_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator display_data method"""</span>
         <span class="c1">#return super().display_data()</span>
 
         <span class="c1"># Handle cases</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle_get_data</span><span class="p">()):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_id</span><span class="si">}</span><span class="s2"> cannot display data&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_id</span><span class="si">}</span><span class="s2"> cannot display data"</span><span class="p">)</span>
             <span class="k">return</span>
 
         <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">FIG_WIDTH</span><span class="p">,</span> <span class="n">FIG_HEIGHT</span><span class="p">))</span>
 
         <span class="n">time_data</span> <span class="o">=</span> <span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">)</span>
 
-        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time_data</span><span class="p">,</span> <span class="n">time_data</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Time&quot;</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time_data</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Time"</span><span class="p">)</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span><span class="p">)</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span><span class="p">)</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
@@ -226,12 +247,12 @@
 <div class="viewcode-block" id="Simulator.get_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.get_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator get_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator get_data method"""</span>
         <span class="c1">#return super().get_data()</span>
 
         <span class="c1"># Handle cases</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle_get_data</span><span class="p">()):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_id</span><span class="si">}</span><span class="s2"> returning single zero-element np array&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_id</span><span class="si">}</span><span class="s2"> returning single zero-element np array"</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">)</span></div>
 
@@ -239,7 +260,7 @@
 <div class="viewcode-block" id="Simulator.reset">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.reset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">save_simulation</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator reset method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator reset method"""</span>
         <span class="c1"># Propagate the changes</span>
         <span class="k">for</span> <span class="n">connection</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connections</span><span class="p">:</span>
             <span class="n">connection</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">save_simulation</span><span class="p">)</span>
@@ -250,7 +271,7 @@
 <div class="viewcode-block" id="Simulator.set">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">connections</span><span class="p">:</span><span class="n">Connection</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Connection</span><span class="p">,</span><span class="o">...</span><span class="p">]):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator set method"""</span>
         <span class="c1">#return super().set()</span>
         <span class="k">if</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">connections</span><span class="p">,</span> <span class="n">Connection</span><span class="p">)):</span>
             <span class="n">connections</span> <span class="o">=</span> <span class="p">(</span><span class="n">connections</span><span class="p">,)</span>
@@ -260,7 +281,7 @@
 <div class="viewcode-block" id="Simulator.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.Simulator.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Simulator simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Simulator simulate method"""</span>
         <span class="c1">#return super().simulate(args)</span>
         <span class="k">while</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">simulation_clock</span><span class="o">.</span><span class="n">running</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
@@ -271,10 +292,10 @@
                     <span class="bp">self</span><span class="o">.</span><span class="n">store_data</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="c1"># Handle any unexpected exceptions</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DEBUG </span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2">:: An unexpected error occurred: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DEBUG </span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2">:: An unexpected error occurred: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">exit</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">simulation_clock</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Simulations Complete: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples&quot;</span><span class="p">)</span></div>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Simulations Complete: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples"</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

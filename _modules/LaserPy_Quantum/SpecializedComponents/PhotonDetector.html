@@ -89,43 +89,45 @@
 <div class="viewcode-block" id="SinglePhotonDetector">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.SinglePhotonDetector">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SinglePhotonDetector</span><span class="p">(</span><span class="n">DataComponent</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    SinglePhotonDetector class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="c1"># SinglePhotonDetector Specific Constants</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_Eta</span> <span class="o">=</span> <span class="n">LaserPyConstants</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;Eta&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_Eta</span> <span class="o">=</span> <span class="n">LaserPyConstants</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Eta"</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_single_photon_detector&quot;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_single_photon_detector"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_setup</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">intensity</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;intensity data for SinglePhotonDetector&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""intensity data for SinglePhotonDetector"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">photon_count</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;photon count data for SinglePhotonDetector&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""photon count data for SinglePhotonDetector"""</span>
 
         <span class="c1"># Data storage</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;intensity&#39;</span><span class="p">:</span> <span class="p">[]}</span><span class="c1">#, &#39;photon_count&#39;: []}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;intensity&#39;</span><span class="p">:</span> <span class="sa">r</span><span class="s2">&quot; $(W/m^2)$&quot;</span><span class="p">}</span><span class="c1">#, &#39;photon_count&#39;: r&quot; $(counts)$&quot;}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'intensity'</span><span class="p">:</span> <span class="p">[]}</span><span class="c1">#, 'photon_count': []}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'intensity'</span><span class="p">:</span> <span class="sa">r</span><span class="s2">" $(W/m^2)$"</span><span class="p">}</span><span class="c1">#, 'photon_count': r" $(counts)$"}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_default_plot_functions</span><span class="p">()</span>
+
+        <span class="c1"># TODO: Fix it</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_refractive_index</span> <span class="o">=</span> <span class="mf">3.4</span>
 
 <div class="viewcode-block" id="SinglePhotonDetector.display_data">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.SinglePhotonDetector.display_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">display_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_data</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">simulation_keys</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;SinglePhotonDetector simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""SinglePhotonDetector simulate method"""</span>
         <span class="c1"># Time adjustment</span>
-        <span class="n">time_data</span> <span class="o">=</span> <span class="n">time_data</span><span class="p">[</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">[</span><span class="s1">&#39;intensity&#39;</span><span class="p">]):]</span>
+        <span class="n">time_data</span> <span class="o">=</span> <span class="n">time_data</span><span class="p">[</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span><span class="p">[</span><span class="s1">'intensity'</span><span class="p">]):]</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">display_data</span><span class="p">(</span><span class="n">time_data</span><span class="p">,</span> <span class="n">simulation_keys</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SinglePhotonDetector.simulate">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.SinglePhotonDetector.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">photon</span><span class="p">:</span> <span class="n">Photon</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;SinglePhotonDetector simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""SinglePhotonDetector simulate method"""</span>
         <span class="c1">#return super().simulate(args)</span>
-        <span class="n">refractive_index</span> <span class="o">=</span> <span class="mf">3.4</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">intensity</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">refractive_index</span> <span class="o">*</span> <span class="n">UniversalConstants</span><span class="o">.</span><span class="n">EPSILON_0</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="n">UniversalConstants</span><span class="o">.</span><span class="n">C</span><span class="o">.</span><span class="n">value</span> <span class="o">*</span> <span class="n">square</span><span class="p">(</span><span class="n">photon</span><span class="o">.</span><span class="n">amplitude</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">intensity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refractive_index</span> <span class="o">*</span> <span class="n">photon</span><span class="o">.</span><span class="n">intensity</span></div>
 
 
         <span class="c1"># TODO: Total photon count</span>
@@ -135,25 +137,25 @@
 <div class="viewcode-block" id="SinglePhotonDetector.input_port">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.SinglePhotonDetector.input_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;SinglePhotonDetector input port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""SinglePhotonDetector input port method"""</span>
         <span class="c1">#return super().input_port()</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;photon&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'photon'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 </div>
 
 
 <span class="c1"># class PhaseSensitiveSPD(SinglePhotonDetector):</span>
-<span class="c1">#     &quot;&quot;&quot;</span>
+<span class="c1">#     """</span>
 <span class="c1">#     PhaseSensitiveSPD class</span>
-<span class="c1">#     &quot;&quot;&quot;</span>
-<span class="c1">#     def __init__(self, target_phase: float = 0.0, save_simulation: bool = False, name: str = &quot;default_phase_sensitive_spd&quot;):</span>
+<span class="c1">#     """</span>
+<span class="c1">#     def __init__(self, target_phase: float = 0.0, save_simulation: bool = False, name: str = "default_phase_sensitive_spd"):</span>
 <span class="c1">#         super().__init__(save_simulation, name)</span>
 
 <span class="c1">#         self._target_phase = target_phase</span>
-<span class="c1">#         &quot;&quot;&quot;target phase data for PhaseSensitiveSPD&quot;&quot;&quot;</span>
+<span class="c1">#         """target phase data for PhaseSensitiveSPD"""</span>
 
 <span class="c1">#     def simulate(self, photon: Photon):</span>
-<span class="c1">#         &quot;&quot;&quot;PhaseSensitiveSPD simulate method&quot;&quot;&quot;</span>
+<span class="c1">#         """PhaseSensitiveSPD simulate method"""</span>
 <span class="c1">#         #return super().simulate(photon)</span>
 
 <span class="c1">#         # phase shift due to target phase</span>

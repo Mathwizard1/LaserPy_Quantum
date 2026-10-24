@@ -74,13 +74,14 @@
   <h1>Source code for LaserPy_Quantum.SpecializedComponents.Interferometer</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ndarray</span><span class="p">,</span>
     <span class="n">empty</span><span class="p">,</span> <span class="n">zeros</span>
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Component</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.PhotonDetector</span><span class="w"> </span><span class="kn">import</span> <span class="n">SinglePhotonDetector</span>
 
@@ -89,40 +90,43 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Photon</span><span class="w"> </span><span class="kn">import</span> <span class="n">Photon</span><span class="p">,</span> <span class="n">Empty_Photon</span><span class="p">,</span> <span class="n">Photon_dtype</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.HelperFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">display_class_instances_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..utils.DisplayFunctions</span><span class="w"> </span><span class="kn">import</span> <span class="n">display_class_instances_data</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
 
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AsymmetricMachZehnderInterferometer</span><span class="p">(</span><span class="n">Component</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    AsymmetricMachZehnderInterferometer class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clock</span><span class="p">:</span><span class="n">Clock</span><span class="p">,</span> <span class="n">time_delay</span><span class="p">:</span><span class="nb">float</span><span class="p">,</span> 
                 <span class="n">splitting_ratio_ti</span><span class="p">:</span><span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">splitting_ratio_tf</span><span class="p">:</span><span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
-                <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_asymmetric_machzehnder_interferometer&quot;</span><span class="p">):</span>
+                <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_asymmetric_machzehnder_interferometer"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="c1"># AMZI parameters</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_time_delay</span> <span class="o">=</span> <span class="n">time_delay</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_input_beam_splitter</span> <span class="o">=</span> <span class="n">BeamSplitter</span><span class="p">(</span><span class="n">splitting_ratio_ti</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;input_beam_splitter&quot;</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_output_beam_joiner</span> <span class="o">=</span> <span class="n">BeamSplitter</span><span class="p">(</span><span class="n">splitting_ratio_tf</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;output_beam_joiner&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_input_beam_splitter</span> <span class="o">=</span> <span class="n">BeamSplitter</span><span class="p">(</span><span class="n">splitting_ratio_ti</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"input_beam_splitter"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_output_beam_joiner</span> <span class="o">=</span> <span class="n">BeamSplitter</span><span class="p">(</span><span class="n">splitting_ratio_tf</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"output_beam_joiner"</span><span class="p">)</span>
 
         <span class="c1"># Phase controls</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_short_arm_phase_sample</span> <span class="o">=</span> <span class="n">PhaseCell</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;short_arm_phase_cell&quot;</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_long_arm_phase_sample</span> <span class="o">=</span> <span class="n">PhaseCell</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;long_arm_phase_cell&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_short_arm_phase_sample</span> <span class="o">=</span> <span class="n">PhaseCell</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"short_arm_phase_cell"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_long_arm_phase_sample</span> <span class="o">=</span> <span class="n">PhaseCell</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"long_arm_phase_cell"</span><span class="p">)</span>
 
         <span class="c1"># Common Mirror</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_mirror</span> <span class="o">=</span> <span class="n">Mirror</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;common_mirror&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_mirror</span> <span class="o">=</span> <span class="n">Mirror</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"common_mirror"</span><span class="p">)</span>
 
         <span class="c1"># Measure ports</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span> <span class="o">=</span> <span class="n">SinglePhotonDetector</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;SPD_0&quot;</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span> <span class="o">=</span> <span class="n">SinglePhotonDetector</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;SPD_π&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span> <span class="o">=</span> <span class="n">SinglePhotonDetector</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"SPD_0"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span> <span class="o">=</span> <span class="n">SinglePhotonDetector</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"SPD_π"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span><span class="p">:</span> <span class="n">Photon</span> <span class="o">=</span> <span class="n">Empty_Photon</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;photon data for AsymmetricMachZehnderInterferometer&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""photon data for AsymmetricMachZehnderInterferometer"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_photon_port2</span><span class="p">:</span> <span class="n">Photon</span> <span class="o">=</span> <span class="n">Empty_Photon</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;photon_port2 data for AsymmetricMachZehnderInterferometer&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""photon_port2 data for AsymmetricMachZehnderInterferometer"""</span>
 
         <span class="c1"># Delay buffer</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_buffer_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time_delay</span> <span class="o">/</span> <span class="n">clock</span><span class="o">.</span><span class="n">dt</span><span class="p">))</span>
@@ -131,32 +135,32 @@
                 
         <span class="c1"># Populate the default record</span>
         <span class="n">default_record</span> <span class="o">=</span> <span class="n">empty</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">Photon_dtype</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;field&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">field</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">frequency</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;photon_number&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">photon_number</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;source_phase&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">source_phase</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;photon_id&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">photon_id</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;qubit_index&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">qubit_index</span>
-        <span class="n">default_record</span><span class="p">[</span><span class="s1">&#39;quantum_entangler&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">quantum_entangler</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">field</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'frequency'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">frequency</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'photon_number'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">photon_number</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'source_phase'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">source_phase</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'photon_id'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">photon_id</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'qubit_index'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">qubit_index</span>
+        <span class="n">default_record</span><span class="p">[</span><span class="s1">'quantum_entangler'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">quantum_entangler</span>
         
         <span class="c1"># Fill the entire buffer with this stored default record</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_default_record</span> <span class="o">=</span> <span class="n">default_record</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_record</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_handle_SPD_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer _handle_SPD_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer _handle_SPD_data method"""</span>
         <span class="k">if</span><span class="p">(</span><span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save_simulation</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> did not save simulation data&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> did not save simulation data"</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">True</span>
         <span class="k">elif</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span><span class="o">.</span><span class="n">_handle_get_data</span><span class="p">()</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span><span class="o">.</span><span class="n">_handle_get_data</span><span class="p">()):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot get SPD data&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> cannot get SPD data"</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="kc">False</span>
 
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.store_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.store_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">store_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer store_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer store_data method"""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span><span class="o">.</span><span class="n">store_data</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span><span class="o">.</span><span class="n">store_data</span><span class="p">()</span></div>
 
@@ -164,7 +168,7 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.reset_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.reset_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer reset_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer reset_data method"""</span>
         <span class="c1">#return super().reset_data()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_record</span>
 
@@ -175,7 +179,7 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.reset">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.reset">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">save_simulation</span><span class="p">:</span><span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer reset method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer reset method"""</span>
         <span class="c1">#return super().reset(args)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_simulation</span> <span class="o">=</span> <span class="n">save_simulation</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">save_simulation</span><span class="p">)</span>
@@ -185,7 +189,7 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.set_beam_splitters">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.set_beam_splitters">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_beam_splitters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">splitting_ratio_ti</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">splitting_ratio_tf</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer set beam splitters method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer set beam splitters method"""</span>
         <span class="c1">#return super().set()</span>
 
         <span class="c1"># Beam splitters</span>
@@ -198,7 +202,7 @@
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.set_phases">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_phases</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">short_arm_phase</span><span class="p">:</span>  <span class="nb">float</span><span class="o">|</span><span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">long_arm_phase</span><span class="p">:</span>  <span class="nb">float</span><span class="o">|</span><span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> 
                 <span class="n">short_arm_phase_interval</span><span class="p">:</span> <span class="nb">float</span><span class="o">|</span><span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">long_arm_phase_interval</span><span class="p">:</span> <span class="nb">float</span><span class="o">|</span><span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer set phases method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer set phases method"""</span>
         <span class="k">if</span><span class="p">(</span><span class="n">short_arm_phase</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_short_arm_phase_sample</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">short_arm_phase</span><span class="p">,</span> 
                                         <span class="n">phase_interval</span><span class="o">=</span> <span class="n">short_arm_phase_interval</span><span class="p">)</span>
@@ -210,7 +214,7 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">photon</span><span class="p">:</span> <span class="n">Photon</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer simulate method"""</span>
         <span class="c1">#return super().simulate(clock)</span>
 
         <span class="c1"># input field</span>
@@ -224,23 +228,23 @@
         <span class="n">outgoing_photon</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
         <span class="c1"># Update buffer</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;field&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">field</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">frequency</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;photon_number&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">photon_number</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;source_phase&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">source_phase</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;photon_id&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">photon_id</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;qubit_index&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">qubit_index</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">&#39;quantum_entangler&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">quantum_entangler</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'field'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">field</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'frequency'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">frequency</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'photon_number'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">photon_number</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'source_phase'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">source_phase</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'photon_id'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">photon_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'qubit_index'</span><span class="p">]</span> <span class="o">=</span> <span class="n">photon_long</span><span class="o">.</span><span class="n">qubit_index</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_field_buffer</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_buffer_idx</span><span class="p">][</span><span class="s1">'quantum_entangler'</span><span class="p">]</span> <span class="o">=</span> <span class="n">Empty_Photon</span><span class="o">.</span><span class="n">quantum_entangler</span>
         
         <span class="c1"># Stored Photon</span>
         <span class="n">photon_long</span> <span class="o">=</span> <span class="n">Photon</span><span class="p">(</span>
-            <span class="n">field</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;field&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">frequency</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;frequency&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">photon_number</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;photon_number&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">source_phase</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;source_phase&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">photon_id</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;photon_id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">qubit_index</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;qubit_index&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-            <span class="n">quantum_entangler</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">&#39;quantum_entangler&#39;</span><span class="p">]</span>    <span class="c1"># Python objects should be stored/retrieved intact</span>
+            <span class="n">field</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">frequency</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'frequency'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">photon_number</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'photon_number'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">source_phase</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'source_phase'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">photon_id</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'photon_id'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">qubit_index</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'qubit_index'</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+            <span class="n">quantum_entangler</span><span class="o">=</span><span class="n">outgoing_photon</span><span class="p">[</span><span class="s1">'quantum_entangler'</span><span class="p">]</span>    <span class="c1"># Python objects should be stored/retrieved intact</span>
         <span class="p">)</span>
         <span class="n">photon_long</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mirror</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">photon_long</span><span class="p">)</span>
 
@@ -260,26 +264,26 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.input_port">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.input_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer input port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer input port method"""</span>
         <span class="c1">#return super().input_port()</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;photon&#39;</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'photon'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 
     
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.output_port">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.output_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer output port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer output port method"""</span>
         <span class="c1">#return super().output_port(kwargs)</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon_port2&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_port2</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon_port2'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_port2</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 
     
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.display_SPD_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.display_SPD_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">display_SPD_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time_data</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">simulation_keys</span><span class="p">:</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span><span class="o">...</span><span class="p">]</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer display_SPD_data method&quot;&quot;&quot;</span>        
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer display_SPD_data method"""</span>        
         
         <span class="c1"># Handle cases</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle_SPD_data</span><span class="p">()):</span>
@@ -291,14 +295,14 @@
 <div class="viewcode-block" id="AsymmetricMachZehnderInterferometer.get_SPD_data">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.AsymmetricMachZehnderInterferometer.get_SPD_data">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_SPD_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AsymmetricMachZehnderInterferometer get_SPD_data method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AsymmetricMachZehnderInterferometer get_SPD_data method"""</span>
 
         <span class="c1"># Handle cases</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle_SPD_data</span><span class="p">()):</span>
             <span class="k">return</span>
 
         <span class="c1"># Store SPD data</span>
-        <span class="n">_SPD_data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;SPD0&#39;</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span><span class="o">.</span><span class="n">get_data</span><span class="p">(),</span> <span class="s1">&#39;SPD1&#39;</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span><span class="o">.</span><span class="n">get_data</span><span class="p">()}</span>
+        <span class="n">_SPD_data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'SPD0'</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">_SPD0</span><span class="o">.</span><span class="n">get_data</span><span class="p">(),</span> <span class="s1">'SPD1'</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">_SPD1</span><span class="o">.</span><span class="n">get_data</span><span class="p">()}</span>
         <span class="k">return</span> <span class="n">_SPD_data</span></div>
 </div>
 

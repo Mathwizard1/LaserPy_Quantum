@@ -87,10 +87,10 @@
 <div class="viewcode-block" id="VariableOpticalAttenuator">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.VariableOpticalAttenuator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">VariableOpticalAttenuator</span><span class="p">(</span><span class="n">Component</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    VariableOpticalAttenuator class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attenuation_dB</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_variable_optical_attenuator&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attenuation_dB</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_variable_optical_attenuator"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_dB</span> <span class="o">=</span> <span class="n">attenuation_dB</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_factor</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_dB</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span>
@@ -100,7 +100,7 @@
 <div class="viewcode-block" id="VariableOpticalAttenuator.set">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.VariableOpticalAttenuator.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attenuation_dB</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;VariableOpticalAttenuator set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""VariableOpticalAttenuator set method"""</span>
         <span class="c1">#return super().set()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_dB</span> <span class="o">=</span> <span class="n">attenuation_dB</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_factor</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_attenuation_dB</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span></div>
@@ -109,7 +109,7 @@
 <div class="viewcode-block" id="VariableOpticalAttenuator.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.VariableOpticalAttenuator.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">photon</span><span class="p">:</span> <span class="n">Photon</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;VariableOpticalAttenuator simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""VariableOpticalAttenuator simulate method"""</span>
         <span class="c1">#return super().simulate(args)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_output_photon</span> <span class="o">=</span> <span class="n">Photon</span><span class="o">.</span><span class="n">from_photon</span><span class="p">(</span><span class="n">photon</span><span class="p">)</span>
 
@@ -122,54 +122,54 @@
 <div class="viewcode-block" id="VariableOpticalAttenuator.input_port">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.VariableOpticalAttenuator.input_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;VariableOpticalAttenuator input port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""VariableOpticalAttenuator input port method"""</span>
         <span class="c1">#return super().input_port()</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;photon&#39;</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'photon'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 
     
 <div class="viewcode-block" id="VariableOpticalAttenuator.output_port">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.VariableOpticalAttenuator.output_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;VariableOpticalAttenuator output port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""VariableOpticalAttenuator output port method"""</span>
         <span class="c1">#return super().output_port(kwargs)</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_photon</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output_photon</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 </div>
 
     
 <span class="c1"># class OpticalCirculator(Connection):</span>
-<span class="c1">#     &quot;&quot;&quot;</span>
+<span class="c1">#     """</span>
 <span class="c1">#     OpticalCirculator class</span>
-<span class="c1">#     &quot;&quot;&quot;</span>
+<span class="c1">#     """</span>
 
 <span class="c1">#     # Specific type override</span>
 <span class="c1">#     _input_components: tuple[Laser,...]</span>
 
-<span class="c1">#     def __init__(self, input_components: Laser | tuple[Laser, ...], injection_components: LaserRunnerComponents | tuple[CurrentDriver, Laser], output_components: Component|tuple[Component, ...], name: str = &quot;default_optical_circulator&quot;):</span>
+<span class="c1">#     def __init__(self, input_components: Laser | tuple[Laser, ...], injection_components: LaserRunnerComponents | tuple[CurrentDriver, Laser], output_components: Component|tuple[Component, ...], name: str = "default_optical_circulator"):</span>
 <span class="c1">#         if(isinstance(input_components, Laser)):</span>
 <span class="c1">#             input_components = (input_components,)</span>
 <span class="c1">#         self._input_components = input_components</span>
-<span class="c1">#         &quot;&quot;&quot;Master Lasers for OpticalCirculator&quot;&quot;&quot;</span>
+<span class="c1">#         """Master Lasers for OpticalCirculator"""</span>
 
 <span class="c1">#         if(isinstance(injection_components, tuple)):</span>
 <span class="c1">#             injection_components = LaserRunnerComponents._make(injection_components)</span>
 
 <span class="c1">#         self._injection_laser_driver = injection_components.current_driver</span>
-<span class="c1">#         &quot;&quot;&quot;Slave Laser&#39;s Driver for OpticalCirculator&quot;&quot;&quot;</span>
+<span class="c1">#         """Slave Laser's Driver for OpticalCirculator"""</span>
 
 <span class="c1">#         self._injection_laser = injection_components.laser</span>
 <span class="c1">#         self._injection_laser.set_slave_Laser(True)</span>
-<span class="c1">#         &quot;&quot;&quot;Slave locked Laser for OpticalCirculator&quot;&quot;&quot;</span>
+<span class="c1">#         """Slave locked Laser for OpticalCirculator"""</span>
         
 <span class="c1">#         super().__init__(self._injection_laser, output_components, name)</span>
 
 <span class="c1">#     def simulate(self, clock: Clock):</span>
-<span class="c1">#         &quot;&quot;&quot;OpticalCirculator simulate method&quot;&quot;&quot;</span>
+<span class="c1">#         """OpticalCirculator simulate method"""</span>
 <span class="c1">#         # Injection devices</span>
 <span class="c1">#         injection_kwargs: list[InjectionField] = []</span>
 <span class="c1">#         for laser in (self._input_components):</span>
-<span class="c1">#             injection_kwargs.append(laser.output_port({&#39;injection_field&#39;: None})[&#39;injection_field&#39;])</span>
+<span class="c1">#             injection_kwargs.append(laser.output_port({'injection_field': None})['injection_field'])</span>
 
 <span class="c1">#         # Multi Master locked Slave Laser simulation</span>
 <span class="c1">#         self._injection_laser.simulate(clock, self._injection_laser_driver._data, tuple(injection_kwargs))</span>

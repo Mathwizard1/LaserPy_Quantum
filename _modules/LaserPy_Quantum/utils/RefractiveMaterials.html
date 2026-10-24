@@ -73,80 +73,52 @@
              
   <h1>Source code for LaserPy_Quantum.utils.RefractiveMaterials</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">cos</span><span class="p">,</span> <span class="n">sin</span>
 <span class="p">)</span>
 
-<span class="n">POLARIZATION_AXIS</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">&#39;H&#39;</span><span class="p">,</span> <span class="s1">&#39;V&#39;</span><span class="p">]</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SellmeierModel</span>
 
-<div class="viewcode-block" id="SellmeierFormula">
-<a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.SellmeierFormula">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SellmeierFormula</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    SellmeierFormula class.</span>
-<span class="sd">    It uses coefficients of wavelength in microns.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">_coeffs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_coeffs</span>
-
-        <span class="c1"># micron units</span>
-        <span class="n">wavelength2</span> <span class="o">=</span> <span class="p">(</span><span class="n">wavelength</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-        <span class="n">n2</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">B</span> <span class="o">/</span> <span class="p">(</span><span class="n">wavelength2</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">-</span> <span class="n">D</span> <span class="o">*</span> <span class="n">wavelength2</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">n2</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span>
-    
-    <span class="k">def</span><span class="w"> </span><span class="nf">_dfunc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">D</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_coeffs</span>
-
-        <span class="c1"># micron units</span>
-        <span class="n">wavelength</span> <span class="o">=</span> <span class="n">wavelength</span> <span class="o">*</span> <span class="mf">1e6</span>
-        <span class="n">dn</span> <span class="o">=</span> <span class="o">-</span> <span class="p">(</span><span class="n">B</span> <span class="o">+</span> <span class="n">D</span><span class="p">)</span> <span class="o">*</span> <span class="n">wavelength</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">wavelength</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">dn</span></div>
-
-
-<span class="c1">########################################################</span>
+<span class="n">OPTICAL_POLARIZATION_AXIS</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">'H'</span><span class="p">,</span> <span class="s1">'V'</span><span class="p">]</span>
 
 <div class="viewcode-block" id="RefractiveMaterial">
 <a class="viewcode-back" href="../../../api_Others.html#LaserPy_Quantum.utils.RefractiveMaterial">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RefractiveMaterial</span><span class="p">:</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="o">=</span><span class="s2">&quot;default_refractive_material&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="o">=</span><span class="s2">"default_refractive_material"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
 
 <div class="viewcode-block" id="RefractiveMaterial.n">
 <a class="viewcode-back" href="../../../api_Others.html#LaserPy_Quantum.utils.RefractiveMaterial.n">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="k">pass</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span></div>
 
 
 <div class="viewcode-block" id="RefractiveMaterial.dn_dwavelength">
 <a class="viewcode-back" href="../../../api_Others.html#LaserPy_Quantum.utils.RefractiveMaterial.dn_dwavelength">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="k">pass</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span> <span class="o">...</span></div>
 </div>
 
 
 <div class="viewcode-block" id="Isotropic">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Isotropic">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Isotropic</span><span class="p">(</span><span class="n">RefractiveMaterial</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">refractive</span><span class="p">:</span> <span class="n">SellmeierFormula</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;default_isotropic_material&quot;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">refractive</span><span class="p">:</span> <span class="n">SellmeierModel</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"default_isotropic_material"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_refractive</span> <span class="o">=</span> <span class="n">refractive</span>
 
 <div class="viewcode-block" id="Isotropic.n">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Isotropic.n">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
         <span class="c1">#return super().n(wavelength, material_axis)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refractive</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Isotropic.dn_dwavelength">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Isotropic.dn_dwavelength">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
         <span class="c1">#return super().dn_dwavelength(wavelength, material_axis)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refractive</span><span class="o">.</span><span class="n">_dfunc</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span></div>
 </div>
@@ -155,7 +127,7 @@
 <div class="viewcode-block" id="Birefringent">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Birefringent">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Birefringent</span><span class="p">(</span><span class="n">RefractiveMaterial</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ordinary</span><span class="p">:</span> <span class="n">SellmeierFormula</span><span class="p">,</span> <span class="n">extraordinary</span><span class="p">:</span> <span class="n">SellmeierFormula</span><span class="p">,</span> <span class="n">crystal_angle</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;default_birefringent_material&quot;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ordinary</span><span class="p">:</span> <span class="n">SellmeierModel</span><span class="p">,</span> <span class="n">extraordinary</span><span class="p">:</span> <span class="n">SellmeierModel</span><span class="p">,</span> <span class="n">crystal_angle</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"default_birefringent_material"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_ordinary</span> <span class="o">=</span> <span class="n">ordinary</span>
@@ -173,11 +145,11 @@
 
 <div class="viewcode-block" id="Birefringent.n">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Birefringent.n">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="p">:</span> <span class="n">POLARIZATION_AXIS</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">n</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="p">:</span> <span class="n">OPTICAL_POLARIZATION_AXIS</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
         <span class="c1">#return super().n(wavelength, material_axis)</span>
-        <span class="k">if</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">&#39;H&#39;</span><span class="p">):</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">'H'</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ordinary</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
-        <span class="k">elif</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">&#39;V&#39;</span><span class="p">):</span>
+        <span class="k">elif</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">'V'</span><span class="p">):</span>
             <span class="n">no</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ordinary</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
             <span class="n">ne</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extraordinary</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
             <span class="n">neff</span> <span class="o">=</span> <span class="p">(</span><span class="n">ne</span> <span class="o">*</span> <span class="n">no</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_crystal_angle_cos2</span> <span class="o">*</span> <span class="p">(</span><span class="n">no</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_crystal_angle_sin2</span> <span class="o">*</span> <span class="p">(</span><span class="n">ne</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="o">**</span> <span class="mf">0.5</span>
@@ -187,11 +159,11 @@
     
 <div class="viewcode-block" id="Birefringent.dn_dwavelength">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.utils.Birefringent.dn_dwavelength">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="p">:</span> <span class="n">POLARIZATION_AXIS</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dn_dwavelength</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">material_axis</span><span class="p">:</span> <span class="n">OPTICAL_POLARIZATION_AXIS</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
         <span class="c1">#return super().dn_dwavelength(wavelength, material_axis)</span>
-        <span class="k">if</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">&#39;H&#39;</span><span class="p">):</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">'H'</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ordinary</span><span class="o">.</span><span class="n">_dfunc</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
-        <span class="k">elif</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">&#39;V&#39;</span><span class="p">):</span>
+        <span class="k">elif</span><span class="p">(</span><span class="n">material_axis</span> <span class="o">==</span> <span class="s1">'V'</span><span class="p">):</span>
             <span class="n">no</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ordinary</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
             <span class="n">ne</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extraordinary</span><span class="o">.</span><span class="n">_func</span><span class="p">(</span><span class="n">wavelength</span><span class="p">)</span>
 

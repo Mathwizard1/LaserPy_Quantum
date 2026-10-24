@@ -79,29 +79,31 @@
     <span class="n">pi</span>
 <span class="p">)</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Component</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Component</span><span class="p">,</span> <span class="n">DataComponent</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..Constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERR_TOLERANCE</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Photon</span><span class="w"> </span><span class="kn">import</span> <span class="n">Photon</span><span class="p">,</span> <span class="n">Empty_Photon</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">PhaseCell</span><span class="p">(</span><span class="n">Component</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    PhaseCell class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phase_delay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_phase_cell&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phase_delay</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_phase_cell"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_phase_interval</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">pi</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;phase interval for PhaseCell&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""phase interval for PhaseCell"""</span>
 
         <span class="n">phase_delay</span> <span class="o">=</span> <span class="n">mod</span><span class="p">(</span><span class="n">phase_delay</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_phase_interval</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_phase_change</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase_delay</span><span class="p">)</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;phase change for PhaseCell&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""phase change for PhaseCell"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span><span class="p">:</span> <span class="n">Photon</span> <span class="o">=</span> <span class="n">Empty_Photon</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;photon data for PhaseCell&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""photon data for PhaseCell"""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phase_delay</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">phase_interval</span><span class="p">:</span> <span class="nb">float</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;PhaseCell set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""PhaseCell set method"""</span>
         <span class="c1">#return super().set()</span>
         <span class="k">if</span><span class="p">(</span><span class="n">phase_interval</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_phase_interval</span> <span class="o">=</span> <span class="n">phase_interval</span>
@@ -109,7 +111,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_phase_change</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase_delay</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">photon</span><span class="p">:</span> <span class="n">Photon</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;PhaseCell simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""PhaseCell simulate method"""</span>
         <span class="c1">#return super().simulate(args)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span> <span class="o">=</span> <span class="n">Photon</span><span class="o">.</span><span class="n">from_photon</span><span class="p">(</span><span class="n">photon</span><span class="p">)</span>
 
@@ -118,42 +120,42 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;PhaseCell input port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""PhaseCell input port method"""</span>
         <span class="c1">#return super().input_port()</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;photon&#39;</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'photon'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">kwargs</span>
     
-    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;PhaseCell output port method&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""PhaseCell output port method"""</span>
         <span class="c1">#return super().output_port(kwargs)</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon</span>
         <span class="k">return</span> <span class="n">kwargs</span>
     
 <div class="viewcode-block" id="Mirror">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.Mirror">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Mirror</span><span class="p">(</span><span class="n">PhaseCell</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Mirror class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_mirror&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_mirror"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">pi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Mirror.set">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.Mirror.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Mirror set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Mirror set method"""</span>
         <span class="c1">#return super().set(phase_delay, phase_interval)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Mirror phase is fixed at pi&quot;</span><span class="p">)</span></div>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Mirror phase is fixed at pi"</span><span class="p">)</span></div>
 </div>
 
 
 <div class="viewcode-block" id="BeamSplitter">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.BeamSplitter">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BeamSplitter</span><span class="p">(</span><span class="n">Component</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    BeamSplitter class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">splitting_ratio_t</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_beam_splitter&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">splitting_ratio_t</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_beam_splitter"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="c1"># Field coefficients</span>
@@ -167,7 +169,7 @@
 <div class="viewcode-block" id="BeamSplitter.set">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.BeamSplitter.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">splitting_ratio_t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;BeamSplitter set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""BeamSplitter set method"""</span>
         <span class="c1">#return super().set()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">splitting_ratio_t</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_r</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">splitting_ratio_t</span><span class="p">)</span></div>
@@ -176,7 +178,7 @@
 <div class="viewcode-block" id="BeamSplitter.simulate">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.BeamSplitter.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">photon</span><span class="p">:</span> <span class="n">Photon</span><span class="p">,</span> <span class="n">photon_port2</span><span class="p">:</span> <span class="n">Photon</span><span class="o">|</span><span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;BeamSplitter simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""BeamSplitter simulate method"""</span>
         <span class="c1">#return super().simulate(args)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_photon_transmitted</span> <span class="o">=</span> <span class="n">Photon</span><span class="o">.</span><span class="n">from_photon</span><span class="p">(</span><span class="n">photon</span><span class="p">)</span>
         <span class="n">net_photons</span> <span class="o">=</span> <span class="n">photon</span><span class="o">.</span><span class="n">photon_number</span>
@@ -207,24 +209,55 @@
 <div class="viewcode-block" id="BeamSplitter.input_port">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.BeamSplitter.input_port">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;BeamSplitter input port method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""BeamSplitter input port method"""</span>
         <span class="c1">#return super().input_port()</span>
         
         <span class="c1"># Default port2 electric field</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;photon&#39;</span><span class="p">:</span><span class="kc">None</span><span class="p">,</span> <span class="s1">&#39;photon_port2&#39;</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'photon'</span><span class="p">:</span><span class="kc">None</span><span class="p">,</span> <span class="s1">'photon_port2'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 
     
 <div class="viewcode-block" id="BeamSplitter.output_port">
 <a class="viewcode-back" href="../../../api_SpecializedComponents.html#LaserPy_Quantum.SpecializedComponents.BeamSplitter.output_port">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;BeamSplitter output port method&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""BeamSplitter output port method"""</span>
         <span class="c1">#return super().output_port(kwargs)</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_transmitted</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;photon_port2&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_reflected</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_transmitted</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'photon_port2'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_photon_reflected</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 </div>
 
+    
+<span class="k">class</span><span class="w"> </span><span class="nc">SPDCFilter</span><span class="p">(</span><span class="n">DataComponent</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    SPDCFilter class</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_spdc_filter"</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">omega_s</span> <span class="o">=</span> <span class="n">ERR_TOLERANCE</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omega_i</span> <span class="o">=</span> <span class="n">ERR_TOLERANCE</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="p">:</span> <span class="n">Photon</span> <span class="o">=</span> <span class="n">Empty_Photon</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">idler</span><span class="p">:</span> <span class="n">Photon</span> <span class="o">=</span> <span class="n">Empty_Photon</span>
+
+        <span class="c1"># Data Storage</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'omega_s'</span><span class="p">:[],</span> <span class="s1">'omega_i'</span><span class="p">:[]}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_simulation_data_units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'omega_s'</span><span class="p">:</span><span class="sa">r</span><span class="s2">" $(Hz)$"</span><span class="p">,</span> <span class="s1">'omega_i'</span><span class="p">:</span><span class="sa">r</span><span class="s2">" $(Hz)$"</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_default_plot_functions</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signal</span><span class="p">:</span> <span class="n">Photon</span><span class="p">,</span> <span class="n">idler</span><span class="p">:</span> <span class="n">Photon</span><span class="p">):</span>
+        <span class="c1">#return super().simulate(args)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omega_s</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">frequency</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">omega_i</span> <span class="o">=</span> <span class="n">idler</span><span class="o">.</span><span class="n">frequency</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">signal</span> <span class="o">=</span> <span class="n">Photon</span><span class="o">.</span><span class="n">from_photon</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">idler</span> <span class="o">=</span> <span class="n">Photon</span><span class="o">.</span><span class="n">from_photon</span><span class="p">(</span><span class="n">idler</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">input_port</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1">#return super().input_port()</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'signal'</span><span class="p">:</span><span class="kc">None</span><span class="p">,</span> <span class="s1">'idler'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">kwargs</span>
 </pre></div>
 
            </div>

@@ -72,21 +72,24 @@
            <div itemprop="articleBody">
              
   <h1>Source code for LaserPy_Quantum.Components.Signal</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Self</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">mod</span>
 <span class="p">)</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERR_TOLERANCE</span><span class="p">,</span> <span class="n">RND_GEN</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span>
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
 
 <span class="n">_Signal_counter</span> <span class="o">=</span> <span class="n">count</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_next_signal_id</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Global Monotonic Signal counter as uid&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Global Monotonic Signal counter as uid"""</span>
     <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">_Signal_counter</span><span class="p">)</span>
 
 <span class="c1">########################################################</span>
@@ -97,34 +100,34 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">uid</span> <span class="o">=</span> <span class="n">_next_signal_id</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;SignalID __repr__ method&quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">uid</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="w">        </span><span class="sd">"""SignalID __repr__ method"""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> id:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">uid</span><span class="si">}</span><span class="s2">"</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">NoNoise</span><span class="p">(</span><span class="n">SignalID</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    NoNoise class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">&quot;default_no_noise&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">"default_no_noise"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;NoNoise __call__ method to override&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""NoNoise __call__ method to override"""</span>
         <span class="k">return</span> <span class="mi">0</span>
 
 <div class="viewcode-block" id="LangevinNoise">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.LangevinNoise">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LangevinNoise</span><span class="p">(</span><span class="n">NoNoise</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    LangevinNoise class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Mu</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Std_dev</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;default_langevin_noise&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Mu</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Std_dev</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default_langevin_noise"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_Mu</span> <span class="o">=</span> <span class="n">Mu</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_Std_dev</span> <span class="o">=</span> <span class="n">Std_dev</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;LangevinNoise __call__ method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""LangevinNoise __call__ method"""</span>
         <span class="k">return</span> <span class="n">RND_GEN</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_Mu</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_Std_dev</span><span class="p">)</span></div>
 
 
@@ -134,9 +137,9 @@
 <div class="viewcode-block" id="ArbitaryWave">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.ArbitaryWave">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArbitaryWave</span><span class="p">(</span><span class="n">SignalID</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ArbitaryWave class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> 
                 <span class="n">t_unit</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">total_spread</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
@@ -144,7 +147,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_signal_spread</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">total_spread</span> 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;ArbitaryWave __call__ method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""ArbitaryWave __call__ method"""</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_t_unit</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
             <span class="n">t</span> <span class="o">=</span> <span class="n">mod</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t_unit</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">WaveSignal</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
@@ -152,7 +155,7 @@
 <div class="viewcode-block" id="ArbitaryWave.WaveSignal">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.ArbitaryWave.WaveSignal">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">WaveSignal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;ArbitaryWave WaveSignal method to override&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""ArbitaryWave WaveSignal method to override"""</span>
         <span class="k">return</span> <span class="mi">0</span></div>
 </div>
 
@@ -160,9 +163,9 @@
 <div class="viewcode-block" id="StaticWave">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.StaticWave">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StaticWave</span><span class="p">(</span><span class="n">ArbitaryWave</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    StaticWave class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">static_val</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">static_val</span> <span class="o">=</span> <span class="n">static_val</span>
@@ -170,7 +173,7 @@
 <div class="viewcode-block" id="StaticWave.WaveSignal">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.StaticWave.WaveSignal">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">WaveSignal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;StaticWave WaveSignal method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""StaticWave WaveSignal method"""</span>
         <span class="c1">#return super().WaveSignal(t)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">static_val</span></div>
 </div>
@@ -179,9 +182,9 @@
 <div class="viewcode-block" id="PulseWave">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.PulseWave">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">PulseWave</span><span class="p">(</span><span class="n">ArbitaryWave</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    PulseWave class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pulse_low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">pulse_high</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> 
                 <span class="n">t_unit</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_spread</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">t_unit</span><span class="p">,</span> <span class="n">total_spread</span><span class="p">)</span>
@@ -191,7 +194,7 @@
 <div class="viewcode-block" id="PulseWave.WaveSignal">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.PulseWave.WaveSignal">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">WaveSignal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;PulseWave WaveSignal method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""PulseWave WaveSignal method"""</span>
         <span class="c1">#return super().WaveSignal(t)</span>
         <span class="k">if</span><span class="p">(</span><span class="n">t</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t_unit</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_spread</span><span class="p">)</span> <span class="ow">and</span>   
            <span class="n">t</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t_unit</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal_spread</span><span class="p">)):</span>   
@@ -203,9 +206,9 @@
 <div class="viewcode-block" id="AlternatingPulseWave">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.AlternatingPulseWave">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AlternatingPulseWave</span><span class="p">(</span><span class="n">ArbitaryWave</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    AlternatingPulseWave class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">static_val</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">pulse_val</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
                 <span class="n">t_unit</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">total_spread</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">t_unit</span><span class="p">,</span> <span class="n">total_spread</span><span class="p">)</span>
@@ -216,7 +219,7 @@
 <div class="viewcode-block" id="AlternatingPulseWave.WaveSignal">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.AlternatingPulseWave.WaveSignal">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">WaveSignal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;AlternatingPulseWave WaveSignal method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""AlternatingPulseWave WaveSignal method"""</span>
         <span class="c1">#return super().WaveSignal(t)</span>
         <span class="k">if</span><span class="p">(</span><span class="n">t</span> <span class="o">&lt;=</span> <span class="n">ERR_TOLERANCE</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">sign</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span>
@@ -233,7 +236,7 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">pass</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
         <span class="k">pass</span>
 
 <span class="c1">########################################################</span>
@@ -241,30 +244,30 @@
 <div class="viewcode-block" id="ArbitaryWaveGenerator">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.ArbitaryWaveGenerator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ArbitaryWaveGenerator</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ArbitaryWaveGenerator Singleton class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">_SELF</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_SINGLETON</span> <span class="o">=</span> <span class="kc">False</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">arg</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">arg</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">_SELF</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
             <span class="bp">cls</span><span class="o">.</span><span class="n">_SELF</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_SELF</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">&quot;awg_component&quot;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">"awg_component"</span><span class="p">):</span>
         <span class="c1"># Only one object exists</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_SINGLETON</span><span class="p">):</span> <span class="k">return</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_SINGLETON</span> <span class="o">=</span> <span class="kc">True</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">signals</span><span class="p">:</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArbitaryWave</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Signals dictionary for ArbitaryWaves&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Signals dictionary for ArbitaryWaves"""</span>
 
 <div class="viewcode-block" id="ArbitaryWaveGenerator.set">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.ArbitaryWaveGenerator.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arbitarywaves</span><span class="p">:</span><span class="n">ArbitaryWave</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">ArbitaryWave</span><span class="p">,</span><span class="o">...</span><span class="p">]):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;ArbitaryWaveGenerator set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""ArbitaryWaveGenerator set method"""</span>
         <span class="k">if</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">arbitarywaves</span><span class="p">,</span> <span class="n">ArbitaryWave</span><span class="p">)):</span>
             <span class="n">arbitarywaves</span> <span class="o">=</span> <span class="p">(</span><span class="n">arbitarywaves</span><span class="p">,)</span>
 
@@ -275,7 +278,7 @@
 <div class="viewcode-block" id="ArbitaryWaveGenerator.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.Components.ArbitaryWaveGenerator.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clock</span><span class="p">:</span><span class="n">Clock</span><span class="p">,</span> <span class="n">signal_keys</span><span class="p">:</span><span class="nb">str</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span><span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;ArbitaryWaveGenerator simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""ArbitaryWaveGenerator simulate method"""</span>
         <span class="k">if</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">signal_keys</span><span class="p">,</span> <span class="nb">str</span><span class="p">)):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">signals</span><span class="p">[</span><span class="n">signal_keys</span><span class="p">](</span><span class="n">clock</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>

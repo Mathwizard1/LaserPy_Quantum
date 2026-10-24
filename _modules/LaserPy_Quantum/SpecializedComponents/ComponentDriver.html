@@ -74,18 +74,23 @@
   <h1>Source code for LaserPy_Quantum.SpecializedComponents.ComponentDriver</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeComponent</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArbitaryWave</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArbitaryWaveGenerator</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Component</span><span class="w"> </span><span class="kn">import</span> <span class="n">Clock</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..Components.Signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArbitaryWaveGenerator</span>
 
 <div class="viewcode-block" id="ModulationFunction">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.ModulationFunction">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ModulationFunction</span><span class="p">(</span><span class="n">ArbitaryWave</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot; </span>
+<span class="w">    </span><span class="sd">""" </span>
 <span class="sd">    ModulationFunction class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t_unit</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">modulation_bits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span><span class="o">...</span><span class="p">]):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">t_unit</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span>
@@ -104,31 +109,31 @@
 <div class="viewcode-block" id="CurrentDriver">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.CurrentDriver">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CurrentDriver</span><span class="p">(</span><span class="n">TimeComponent</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot; </span>
+<span class="w">    </span><span class="sd">""" </span>
 <span class="sd">    CurrentDriver class</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">AWG</span><span class="p">:</span><span class="n">ArbitaryWaveGenerator</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">&quot;default_current_driver&quot;</span><span class="p">):</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">AWG</span><span class="p">:</span><span class="n">ArbitaryWaveGenerator</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="s2">"default_current_driver"</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;current data for CurrentDriver&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""current data for CurrentDriver"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_AWG</span> <span class="o">=</span> <span class="n">AWG</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;ArbitaryWaveGenerator for CurrentDriver&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""ArbitaryWaveGenerator for CurrentDriver"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_modulation_OFF</span><span class="p">:</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Modulation_OFF ArbitaryWaves Tuple for CurrentDriver&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Modulation_OFF ArbitaryWaves Tuple for CurrentDriver"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_modulation_ON</span><span class="p">:</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Modulation_ON ArbitaryWaves Tuple for CurrentDriver&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Modulation_ON ArbitaryWaves Tuple for CurrentDriver"""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_modulation_function</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Modulation_function for CurrentDriver&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Modulation_function for CurrentDriver"""</span>
 
 <div class="viewcode-block" id="CurrentDriver.set">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.CurrentDriver.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">modulation_OFF</span><span class="p">:</span><span class="n">ArbitaryWave</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">ArbitaryWave</span><span class="p">,</span><span class="o">...</span><span class="p">],</span> <span class="n">modulation_ON</span><span class="p">:</span><span class="n">ArbitaryWave</span><span class="o">|</span><span class="nb">tuple</span><span class="p">[</span><span class="n">ArbitaryWave</span><span class="p">,</span><span class="o">...</span><span class="p">]</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">modulation_function</span><span class="p">:</span> <span class="n">ArbitaryWave</span><span class="o">|</span><span class="kc">None</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;CurrentDriver set method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""CurrentDriver set method"""</span>
         <span class="c1">#return super().set()</span>
         <span class="n">modulation</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="c1"># For direct instance to tuple</span>
@@ -138,7 +143,7 @@
         <span class="c1"># Add signal to AWG</span>
         <span class="k">for</span> <span class="n">arbitarywaves</span> <span class="ow">in</span> <span class="n">modulation_OFF</span><span class="p">:</span>
             <span class="k">if</span><span class="p">(</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_AWG</span><span class="o">.</span><span class="n">signals</span><span class="p">):</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> not in AWG, Signal skipped.&quot;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> not in AWG, Signal skipped."</span><span class="p">)</span>
                 <span class="k">continue</span>
             <span class="n">modulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 
@@ -154,7 +159,7 @@
             <span class="c1"># Add signal to AWG</span>
             <span class="k">for</span> <span class="n">arbitarywaves</span> <span class="ow">in</span> <span class="n">modulation_ON</span><span class="p">:</span>
                 <span class="k">if</span><span class="p">(</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_AWG</span><span class="o">.</span><span class="n">signals</span><span class="p">):</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> not in AWG, Signal skipped.&quot;</span><span class="p">)</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> not in AWG, Signal skipped."</span><span class="p">)</span>
                     <span class="k">continue</span>
                 <span class="n">modulation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">arbitarywaves</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 
@@ -167,7 +172,7 @@
 <div class="viewcode-block" id="CurrentDriver.simulate">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.CurrentDriver.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clock</span><span class="p">:</span> <span class="n">Clock</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;CurrentDriver simulate method&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""CurrentDriver simulate method"""</span>
         <span class="c1">#return super().simulate(clock)</span>
         <span class="k">if</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_modulation_function</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_modulation_function</span><span class="p">(</span><span class="n">clock</span><span class="o">.</span><span class="n">t</span><span class="p">)):</span>
             <span class="c1"># Modulation function is set and Modulation_ON</span>
@@ -178,10 +183,10 @@
 
 <div class="viewcode-block" id="CurrentDriver.output_port">
 <a class="viewcode-back" href="../../../index.html#LaserPy_Quantum.SpecializedComponents.CurrentDriver.output_port">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;CurrentDriver output port method&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_port</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""CurrentDriver output port method"""</span>
         <span class="c1">#return super().output_port(kwargs)</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s1">&#39;current&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'current'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span>
         <span class="k">return</span> <span class="n">kwargs</span></div>
 </div>
 
