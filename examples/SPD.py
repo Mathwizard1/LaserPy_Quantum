@@ -1,11 +1,11 @@
-from LaserPy_Quantum import Clock
-from LaserPy_Quantum import Connection, Simulator
-from LaserPy_Quantum import (
+from src.LaserPy_Quantum import Clock
+from src.LaserPy_Quantum import Connection, Simulator
+from src.LaserPy_Quantum import (
     StaticWave,
     ArbitaryWaveGenerator
 )
-from LaserPy_Quantum import CurrentDriver, Laser
-from LaserPy_Quantum.SpecializedComponents import SinglePhotonDetector
+from src.LaserPy_Quantum import CurrentDriver, Laser
+from src.LaserPy_Quantum.instruments import SinglePhotonDetector
 
 # Control Constants (all in SI units)
 modulation_bits = [0] * 20

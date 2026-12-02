@@ -10,7 +10,7 @@ from numpy import (
 
 from itertools import count
 
-from .QuantumOptics.Entangler import QuantumEntangler
+from .quantum_optics import QuantumEntangler
 
 from .Constants import UniversalConstants, ERR_TOLERANCE
 

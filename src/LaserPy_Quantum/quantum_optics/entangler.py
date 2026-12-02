@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .QuantumState import QuantumStateModel
+from .quantum_state import QuantumStateModel
 
 if TYPE_CHECKING:
     from ..Photon import Photon

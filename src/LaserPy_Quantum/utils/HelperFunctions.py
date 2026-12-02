@@ -10,7 +10,7 @@ from numpy import (
         
 ########## Circulator Dependency Resolved ##########
 if TYPE_CHECKING:
-    from ..SpecializedComponents.Laser import Laser
+    from ..instruments.Laser import Laser
 
 def get_time_delay_phase_correction(laser: Laser, time_delay: float):
     """

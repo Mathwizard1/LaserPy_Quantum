@@ -1,23 +1,23 @@
-from LaserPy_Quantum import Clock
-from LaserPy_Quantum import Connection, Simulator
-from LaserPy_Quantum import (
+from src.LaserPy_Quantum import Clock
+from src.LaserPy_Quantum import Connection, Simulator
+from src.LaserPy_Quantum import (
     StaticWave,
     ArbitaryWaveGenerator
 )
-from LaserPy_Quantum import CurrentDriver
-from LaserPy_Quantum import Laser
+from src.LaserPy_Quantum import CurrentDriver
+from src.LaserPy_Quantum import Laser
 
-from LaserPy_Quantum.SpecializedComponents import SinglePhotonDetector
+from src.LaserPy_Quantum.instruments import SinglePhotonDetector
 
-from LaserPy_Quantum.SpecializedComponents.PhotonPairGenerator import PhotonPairGeneratorCrystal
-from LaserPy_Quantum.utils.RefractiveMaterials import Birefringent
-from LaserPy_Quantum.utils.Models import SellmeierModel
+from src.LaserPy_Quantum.instruments.PhotonPairGenerator import PhotonPairGeneratorCrystal
+from src.LaserPy_Quantum.utils.RefractiveMaterials import Birefringent
+from src.LaserPy_Quantum.utils.Models import SellmeierModel
 
 from LaserPy_Quantum import Photon
 
-from LaserPy_Quantum.SpecializedComponents.SimpleDevices import SPDCFilter
+from src.LaserPy_Quantum.instruments.SimpleDevices import SPDCFilter
 
-from LaserPy_Quantum.utils.DisplayFunctions import (
+from src.LaserPy_Quantum.utils.DisplayFunctions import (
     fast_scatter
 )
 
@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 ############################################################################
 # Switch Laser Type
 
-from LaserPy_Quantum.Constants import UniversalConstants, LaserPyConstants
+from src.LaserPy_Quantum.Constants import UniversalConstants, LaserPyConstants
 LaserPyConstants.load_from_json("SPDC_Constants.json")
 
 ############################################################################

@@ -1,5 +1,5 @@
 from LaserPy_Quantum import Photon
-from LaserPy_Quantum.QuantumOptics.Gates import Gates
+from LaserPy_Quantum.quantum_optics.Gates import Gates
 
 from numpy import pi
 

@@ -12,7 +12,7 @@ from numpy import (
 
 from ..Components.Component import DataComponent, TimeComponent
 
-from ..QuantumOptics.Entangler import QuantumEntangler, QuantumStateModel
+from ..quantum_optics import QuantumEntangler, QuantumStateModel
 
 from ..utils.RefractiveMaterials import OPTICAL_POLARIZATION_AXIS
 

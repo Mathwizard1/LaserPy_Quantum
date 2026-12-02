@@ -1,13 +1,16 @@
-name: Test, Build and Publish
+name: Test, Build, and Publish
 
 on:
   workflow_dispatch:
     inputs:
-      publish_to_pypi:
-        description: "Publish to main PyPI (leave unchecked for TestPyPI)"
+      target:
+        description: "Publish target (testpypi or pypi)"
         required: true
-        default: false
-        type: boolean
+        default: "testpypi"
+        type: choice
+        options:
+          - testpypi
+          - pypi
 
 jobs:
   build-and-test:
@@ -43,7 +46,7 @@ jobs:
 
   publish-testpypi:
     needs: build-and-test
-    if: ${{ !inputs.publish_to_pypi }}
+    if: ${{ inputs.target == 'testpypi' }}
     runs-on: ubuntu-latest
     environment:
       name: testpypi
@@ -64,7 +67,7 @@ jobs:
 
   publish-pypi:
     needs: build-and-test
-    if: ${{ inputs.publish_to_pypi }}
+    if: ${{ inputs.target == 'pypi' }}
     runs-on: ubuntu-latest
     environment:
       name: pypi

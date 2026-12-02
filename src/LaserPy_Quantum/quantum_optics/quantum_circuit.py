@@ -7,7 +7,7 @@ from .Entangler import QuantumEntangler
 if TYPE_CHECKING:
     from .Entangler import QuantumStateModel
 
-    from LaserPy_Quantum.Photon import Photon
+    from src.LaserPy_Quantum.Photon import Photon
 
 class QuantumCircuit(QuantumEntangler):
     def __init__(self, photons: tuple[Photon, ...], quantum_state: QuantumStateModel | None = None, sync=True) -> None:

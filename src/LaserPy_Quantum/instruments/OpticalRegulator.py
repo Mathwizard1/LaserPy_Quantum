@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from LaserPy_Quantum.Components.Component import Clock
+from src.LaserPy_Quantum.Components.Component import Clock
 
 from ..Components.Component import Component
 from ..Components.Simulator import Connection

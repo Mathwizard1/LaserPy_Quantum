@@ -1,11 +1,11 @@
 from .benchmark import benchmark
 
 ############################################################################
-from LaserPy_Quantum import Clock
-from LaserPy_Quantum import Connection, Simulator
-from LaserPy_Quantum import StaticWave, ArbitaryWaveGenerator
-from LaserPy_Quantum import CurrentDriver
-from LaserPy_Quantum import Laser
+from src.LaserPy_Quantum import Clock
+from src.LaserPy_Quantum import Connection, Simulator
+from src.LaserPy_Quantum import StaticWave, ArbitaryWaveGenerator
+from src.LaserPy_Quantum import CurrentDriver
+from src.LaserPy_Quantum import Laser
 
 ############################################################################
 dt = 1e-12

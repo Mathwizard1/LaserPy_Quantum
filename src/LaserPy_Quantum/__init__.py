@@ -14,17 +14,17 @@ from .Components import ArbitaryWaveGenerator
 from .Components import Connection
 from .Components import Simulator
 
-from .QuantumOptics import QuantumEntangler
-from .QuantumOptics import Gates
+from .quantum_optics import QuantumEntangler
+from .quantum_optics import Gates
 
-from .SpecializedComponents import ModulationFunction
-from .SpecializedComponents import CurrentDriver
-from .SpecializedComponents import Laser
+from .instruments import ModulationFunction
+from .instruments import CurrentDriver
+from .instruments import Laser
 
-from .SpecializedComponents import RandomNumSource
+from .instruments import RandomNumSource
 
-from .SpecializedComponents import VariableOpticalAttenuator
-from .SpecializedComponents import AsymmetricMachZehnderInterferometer
+from .instruments import VariableOpticalAttenuator
+from .instruments import AsymmetricMachZehnderInterferometer
 
 from .Photon import Photon
 
